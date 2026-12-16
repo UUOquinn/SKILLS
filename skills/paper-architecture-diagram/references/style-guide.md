@@ -1,44 +1,156 @@
-# 风格速查
+# 风格速查（从两张参考图提取的 token）
 
-## 参考图
+对照文件（内容相同，双名）：
 
-| 文件 | 版式 | 要点 |
+| 别名 | 原名 | Layout |
 | --- | --- | --- |
-| `ccformer-architecture.jpg` | 左总览 + 右三放大 | token 色带、Block×L 底、红虚线 Attention、Conv 滑窗、子空间斜线格子 |
-| `osq-vae-generative-rec.jpg` | 2×2 | 紫 Encoder/Decoder、双通道 decode、TopK 竖条、双塔 Linear+L2、公式与 Loss 脚注 |
+| `ref-ccformer-paper.jpg` | `ccformer-architecture.jpg` | A：左竖流水线 + 右 zoom |
+| `ref-osq-vae-paper.jpg` | `osq-vae-generative-rec.jpg` | B：2×2；C：单块深挖可复用其 chrome |
 
-## 色值（可微调，角色不变）
+---
+
+## 色值与角色
+
+可微调色相，**角色不可串**：
 
 ```text
-目标/物品     #C6E6C3
-用户/交互     #B7D4F0
-序列/中性     #D0D4DA
-编码/时空     #F2C59B
-压缩          #F0C0D0
-Attention边   #E85D5D
-Encoder/Decoder #9B8FD9
-打分/rerank   #F0A66A
-双塔强调      #7CB89A
-背景          #FFFFFF
-文字          #2B2B2B
+# 主角色（CCFormer / 通用）
+目标/物品 token     #C6E6C3   green
+用户/交互 token     #B7D4F0   blue
+序列/中性 token     #D0D4DA   grey
+位置/时空/Block底   #F2C59B   tan / peach
+压缩 / 粉红算子     #F0C0D0   red-pink
+Attention 红虚线边  #E85D5D   attention stroke
+子空间/中蓝块       #A8C4E8   mid-blue（Subspace Interaction）
+QKV 小块            #E8EAED   light grey
+
+# OSQ-VAE 扩展角色
+Encoder/Decoder 面  #8EB4E0 → #9B8FD9  蓝到紫均可，同图内统一
+MLP / Linear / 可学 #E8A0C0   pink-magenta
+HPR / codebook / Loss脚注  #F0A66A → #E8C49A   orange-tan
+双塔强调（path/ctx）#7CB89A   green
+步骤编号文字        #4A7AB5   blue step headers
+
+# 画布
+背景                #FFFFFF
+正文                #2B2B2B
+面板描边            #B0B6BE   light grey
+虚线框              #9AA0A8   dashed chrome
 ```
 
-## 元件
+规则：同一语义全程同色；不要霓虹、不要深色底、不要厚重渐变填充。
 
-1. Token 条：横向圆角条，内嵌色块表示多个 token  
+---
+
+## 圆角与描边
+
+| 元件 | 圆角 | 描边 |
+| --- | --- | --- |
+| 算子块（Linear、MLP…） | 中圆角 ~6–10px（相对图宽） | 细深灰/黑 |
+| Zoom / 2×2 面板外框 | 较大圆角 | 浅灰实线 **或** 灰虚线（CCFormer zoom 用虚线） |
+| Attention 强调 | 中圆角 | **红色虚线**，比普通描边更醒目 |
+| Loss / InfoNCE 脚注 | 小圆角 | 橙/tan 虚线 |
+| Token 色带 / 格子单元 | 小圆角或直角格子 | 细黑格线 |
+
+---
+
+## 箭头样式
+
+| 样式 | 外观 | 何时用 |
+| --- | --- | --- |
+| 主流程 | 细黑实线 + 实心三角箭头 | 主干数据流（下→上或左→右） |
+| 侧向注入 | **宽、半透明蓝灰阴影箭头** | 旁路特征灌入 Attention（CCFormer 右→左） |
+| 旁路 / rerank / Loss | 细虚线或点线箭头 | 训练损失、重排、非主前向 |
+| 多任务出边 | 细黑曲线箭头 | 顶到梯形任务头 |
+| 放大区内态变 | 短黑实线或短虚线 | 格子 A → 格子 B |
+
+禁止：发光箭头、3D 箭头、过粗纯色条当「装饰」。
+
+---
+
+## Hatch 含义
+
+| 填充 | 含义 |
+| --- | --- |
+| **45° 斜线 hatch** | 压缩后序列 / 子空间混合后的表示（compressed / mixed） |
+| 纯色无 hatch | 原始或未混合张量 |
+| 多色竖条并排 | 分组后的 feature groups / 多 token 类型 |
+| tan 色块竖叠 | codebook 条目 `c^1 … c^L` |
+
+Hatch 不是装饰：有压缩或 mixing 步骤时才用，并与前后「未 hatch」格子对比。
+
+---
+
+## 张量网格语言
+
+1. **形状标注**：在格子旁或括号标 `L_s × d`、`ℓ × d`（`ℓ < L_s`）、`m × b`。
+2. **Kernel 叠层**（卷积 zoom）：在输入格子上画彩色矩形框表示 kernel size / stride（参考图用红/绿框）。
+3. **子空间**：
+   - Split → 多色小格组
+   - Subspace Mixing → hatch 或色变
+   - Subspace Revert → 拼回
+4. **运算标签**（写在箭头旁或节点上）：`MatMul`、`Matrix Multiplication`、`Concat`、`Split`、`+`。
+5. **注意力内部**：浅底盒 + 红虚线边 + 并排 **Q / K / V** 小方块（可灰底）。
+6. **候选**：竖向小圆角条 = TopK / TopB / Beam。
+7. **双塔**：两列 Linear（或 MLP）→ L2 / cosine → 分数；塔可用绿强调。
+
+---
+
+## 面板 chrome（OSQ 味）
+
+- 大面板：浅灰描边、明显圆角、白底。
+- 块内：虚线横切/纵切分区（如预训练主链 vs Item semantic ID）。
+- 步骤标题：`1. Cross-Attention Pooling` 这类，**蓝色小号无衬线**。
+- 脚注：底部虚线框写 `Training: InfoNCE Loss (L_HPR^l) with In-batch Negatives`。
+
+---
+
+## 字体与数学
+
+- **正文字体**：干净无衬线（Helvetica / Arial / 系统 UI sans 一类）；不要手写、不要装饰衬线标题墙。
+- **数学**：斜体变量 + 上下标，LaTeX 感：`W_1^{pos}`、`W_1^{time}`、`S^{t,p}`、`X_{orth}`、`W_{orth}^T`、`Φ_l^{ctx}`、`σ(·)`、`TopK_B`、`L_{HPR}^l`。
+- **中文**：用户明确要求中文或双语时，模块标签可用中文；数学符号仍保持国际写法。
+- 密度：信息密、标签短；禁止大段段落说明。
+
+---
+
+## 元件速查
+
+1. Token 条：横向圆角条，内嵌多色块  
 2. 算子块：圆角矩形 + 居中英文名  
-3. Attention：浅底 + 红虚线边 + 内嵌 Q/K/V  
-4. 张量网格：压缩前后两格并用箭头连接  
-5. 候选列：多个竖向小圆角矩形表示 TopK  
-6. Loss 注：面板底部小虚线框  
+3. Attention：浅底 + 红虚线边 + Q/K/V  
+4. 张量网格：压缩前后并排；后侧可 hatch  
+5. Codebook 叠：竖向 tan 方块列  
+6. 梯形：Encoder / Decoder / 多任务头  
+7. 小圆：`+`、Gate  
+8. 候选列：TopK 竖条  
+9. Loss 注：面板底虚线框  
 
-## GenerateImage 提示词（可直接用）
+---
+
+## GenerateImage 提示词
 
 ```text
-学术论文机器学习架构图，白底，粉彩模块，圆角矩形，无衬线标签，
-张量用彩色格子表示，注意力框内有 Q K V 小方块和红色虚线边框，
-总览加放大面板，细黑箭头，信息密度高，平面矢量技术图，
-不要立体、不要霓虹、不要照片、不要水印
+Academic ML paper architecture figure, white background, muted pastel modules
+(green/blue/red-pink/tan/grey roles), rounded rectangles, clean sans-serif labels,
+LaTeX-like math (L_s×d, W^{pos}, σ(·)), tensor grids with optional 45-degree hatch
+for compressed/mixed states, attention box with Q K V and red dashed border,
+overview plus zoom panels with dashed or grey rounded chrome, thin black solid
+arrows, wide shaded blue-grey side-injection arrows when needed, flat vector
+technical diagram, high information density,
+no 3D, no neon, no photo, no watermark, no teaching-card icons, no leaf/bulb clipart
 ```
 
-同时把本目录两张 jpg 放进 `reference_image_paths`。
+把本目录两张 jpg（`ref-ccformer-paper.jpg`、`ref-osq-vae-paper.jpg`）放进 `reference_image_paths`。
+
+---
+
+## 反模式（再强调）
+
+| 不要 | 要 |
+| --- | --- |
+| 教学卡片、叶子/灯泡图标、课件大圆角絮叨 | 论文技术图密度 |
+| 紫霓虹 / 玻璃拟态 / 重阴影 | 粉彩平面块 |
+| 放大区只是同名大方块 | 画出 QKV、格子、MatMul、kernel |
+| 主旁路都用同一种细黑线 | 侧向注入用阴影宽箭头 |
+| 无故斜线装饰 | hatch 只表示 compressed/mixed |
