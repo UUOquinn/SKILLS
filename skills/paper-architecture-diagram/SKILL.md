@@ -1,9 +1,11 @@
 ---
 name: paper-architecture-diagram
 description: >-
-  按参考图风格画机器学习/推荐/大模型架构图：总览+模块放大、粉彩配色、张量格子、QKV、公式标注。
-  当用户说画架构图、做模型图、paper figure、模块放大图、按 CCFormer/OSQ-VAE 风格出图，
-  或要沿用本 skill 参考图风格画新图时使用。
+  Draws machine-learning / recommender / LLM paper-style architecture figures:
+  overview + zoom panels, pastel block colors, tensor grids, QKV attention,
+  codebook stacks, and LaTeX-like math labels. Use when the user asks for
+  architecture diagrams, model figures, paper figures, zoom-in module panels,
+  CCFormer / OSQ-VAE style drawings, or to reuse this skill’s reference look.
 ---
 
 # 论文风架构图
@@ -14,14 +16,15 @@ description: >-
 
 ## 参考图（风格标准）
 
-画图前必须打开对照：
+画图前必须打开对照（两名等价，任取其一）：
 
-| 文件 | 学什么 |
-| --- | --- |
-| `references/ccformer-architecture.jpg` | 左总览 + 右放大；token 色带；Attention 红虚线框；卷积/子空间格子 |
-| `references/osq-vae-generative-rec.jpg` | 2×2 面板；Encoder/Decoder 紫块；双塔；公式下标；TopK 竖条 |
+| 文件 | Layout | 学什么 |
+| --- | --- | --- |
+| `references/ref-ccformer-paper.jpg`（=`ccformer-architecture.jpg`） | **A** | 左竖向总览 + 右放大；绿/蓝/灰/粉/tan 角色色；压缩斜线 hatch；QKV；红虚线 Attention；蓝阴影侧向注入箭头；kernel 叠色；子空间 split/revert |
+| `references/ref-osq-vae-paper.jpg`（=`osq-vae-generative-rec.jpg`） | **B/C** | 2×2 圆角面板；编号步骤；虚线分区；codebook 竖叠；ICA/HPR zoom；双塔；InfoNCE 脚注；Trapezoid Encoder/Decoder |
 
-更细的色值与元件见 `references/style-guide.md`；版式骨架见 `references/layout-templates.md`。
+色值、箭头、张量语法的完整 token 表 → [`references/style-guide.md`](references/style-guide.md)  
+版式骨架与面板 chrome → [`references/layout-templates.md`](references/layout-templates.md)
 
 ## 使用步骤
 
@@ -31,10 +34,10 @@ description: >-
    - 主数据流：输入 → 模块 → 输出
    - 要放大的子模块（0～4 个）
    - 交付格式：`png` / `svg` / `html`
-   - 标注要不要中英双语
+   - 标注语言：英文默认；用户要中文或双语时再加
 3. 先用文字块或简版 Mermaid 确认数据流，用户点头后再精绘。
-4. 选版式 A/B/C，严格按「视觉规范」画；Mermaid 只能当草稿，不能当终稿。
-5. 对照检查清单验收；交付终稿图 + 源文件。
+4. 选版式 A/B/C，严格按「视觉规范」+ style-guide 画；Mermaid 只能当草稿，不能当终稿。
+5. 对照验收清单；交付终稿图 + 源文件。
 
 ```text
 收集结构 → 选版式 → 定色 → 画总览 → 画放大 → 标公式/形状 → 导出 → 对照参考图自检
@@ -48,59 +51,81 @@ description: >-
 | 2 | GenerateImage，并把本包两张参考图放进 `reference_image_paths` | 用户明确要生成位图时 |
 | 3 | draw.io / Excalidraw / Figma | 用户指定工具时 |
 
-GenerateImage 时 prompt 需写明：学术论文 ML 架构图、白底、粉彩模块、无衬线标签、张量格子、注意力内 QKV 小方块与红虚线框、总览+放大面板、细黑箭头、平面矢量、不要 3D/霓虹/照片/水印。
+GenerateImage 时 prompt 需写明：学术论文 ML 架构图、白底、粉彩模块、无衬线标签、张量格子、注意力内 QKV 与红虚线框、总览+放大面板、细黑实线箭头 + 必要时蓝阴影侧向箭头、平面矢量；不要 3D/霓虹/照片/水印/教学卡片插画。完整提示词见 style-guide。
 
-## 版式
+## 版式（摘要）
 
-### A. 左总览 + 右放大（对齐 CCFormer）
+### A · 左总览 + 右放大（CCFormer）
 
-- 左约 55%～65%：主流程（可由下到上），可用浅色底标 `Block × L`
-- 右约 35%～45%：2～3 张放大卡，每卡画清内部机制
-- 总览与放大用编号对应即可，不必连线拉满
+- 左 55%～65%：主流程**由下到上**；可用浅 tan 底标 `Block × L`
+- 右 35%～45%：2～3 张**虚线圆角**放大卡；编号或点线对应总览即可
+- 跨路注入用**宽蓝阴影箭头**，不要只画细线
 
-### B. 2×2 面板（对齐 OSQ-VAE）
+### B · 2×2 面板（OSQ-VAE）
 
-- 四块等权，各有小标题
-- 块内可再分步骤或虚线分区
-- 适合：预训练一块 + 主链路一块 + 两个关键子模块
+- 四块等权，**粗浅灰圆角**外框；块内可用虚线再分区
+- 复杂流程用**蓝色编号步骤**（1. 2. 3.）
+- 适合：预训练 + 主链路 + 两个 zoom（如 ICA / HPR）
 
-### C. 单列深挖
+### C · 单列深挖
 
 - 一条主干 + 一块大放大区；适合只讲一个算子
 
-## 视觉规范
+细节骨架见 `layout-templates.md`。
 
-### 配色（粉彩；不要霓虹、厚重渐变）
+## 视觉规范（核心 token）
 
-| 含义 | 颜色 | 示例 |
+完整色值与元件表见 `style-guide.md`。此处只钉住不可丢的规则：
+
+### 颜色角色（粉彩；同义全程同色）
+
+| 角色 | 色系 | 典型用途 |
 | --- | --- | --- |
-| 目标 / 物品 token | 浅绿 | target item tokens |
-| 用户 / 交互 | 浅蓝 | user tokens |
-| 序列 / 中性 | 灰 | sequence tokens |
-| 位置 / 时间编码 | 浅橙 | position & time |
-| 压缩等特殊变换 | 浅粉 | Conv compression |
-| Attention | 红虚线边框 | Dual / Cross Attention |
-| Encoder / Decoder | 紫 | 骨干块 |
-| 打分 / rerank | 橙 | HPR |
-| 双塔 | 绿 | Path / Context tower |
+| 目标 / 物品 | **绿** | target item tokens、path/context 强调 |
+| 用户 / 交互 / 主界面 | **蓝** | user tokens、Encoder 面、步骤号、主 Attention 面 |
+| 压缩 / MLP / 可学层 | **红粉** | Conv compression、Linear/MLP、部分 Decoder |
+| 位置 / 时空 / codebook / HPR | **tan/橙** | 位置编码、codebook 叠、HPR、Loss 脚注框 |
+| 序列 / 中性 / 面板框 | **灰** | sequence tokens、QKV 小块、面板描边 |
+| Attention 强调边 | **红虚线** | Dual / Cross Attention 外框 |
 
-同一语义全程同色。
+不要霓虹、厚重渐变、深色科技底。
 
-### 元件
+### 箭头
 
-- 圆角矩形：算子名（Linear、MLP、Encoder…）
-- 张量格子：如 `L×d`；压缩前后并排；变换后可用斜线填充
-- 注意力盒内必须画出 **Q / K / V** 小方块
-- 梯形或宽条：多任务头 / 总输出
-- 竖条列表：TopK、Beam
-- 粗箭头：主数据流；浅色粗箭头：跨路注入
-- 虚线框：Gate、Loss、回流等逻辑边界
+- **细黑实线 + 实心三角头**：主数据流
+- **宽蓝灰阴影箭头**：侧向/跨路注入（CCFormer 右侧编码 → 左侧 Attention）
+- **虚线箭头/虚线路径**：rerank、旁路、Loss、回流
+- 顶层多任务：可曲黑箭头 → 梯形头（Click / Like / Share）
+
+### Hatch 与张量
+
+- **45° 斜线填充** = 已压缩 / 子空间混合后的序列（compressed / mixed）
+- 张量格子标形状：`L_s × d`、`ℓ < L_s`、`m × b`
+- 卷积放大：在格子上叠 **kernel / stride 色框**
+- 显式标运算名：`MatMul`、`Concat`、`Split`、`Subspace Mixing` / `Revert`
+- codebook：竖向色块叠（`c^1 … c^L`）
+
+### 面板 chrome
+
+- 放大区 / 2×2 外框：**圆角 + 虚线或浅灰实线**
+- 块内分区：水平/垂直**虚线分隔**
+- 步骤：小号蓝色 `1. …` `2. …`
+- Loss / InfoNCE：底部**虚线脚注框**（常 tan/橙边）
 
 ### 文字
 
-- 无衬线；模块名优先与论文一致的英文，需要时加中文小注
-- 保留关键符号与形状，如 `W^{pos}`、`σ(·)`、`L_s×d → l×d`
+- 干净无衬线（非装饰衬线、非手写）
+- 模块名优先论文英文；**用户要求中文标签时可用中文或中英双语**
+- 数学用 LaTeX 风格：`W^{pos}`、`σ(·)`、`X_{orth}`、`TopK_B`、`L_{HPR}^l`
 - 不要大段说明、表情、营销口号；非用户要求不要水印
+
+### 形状
+
+- 圆角矩形：算子（Linear、MLP、HPR…）
+- Attention 盒内必须有 **Q / K / V** 小方块
+- 梯形：Encoder / Decoder 出入端、多任务头
+- 小圆：`+`、Gate `σ(·)`、简单聚合
+- 竖条列：TopK / Beam 候选
 
 ## 画前填空
 
@@ -113,18 +138,20 @@ GenerateImage 时 prompt 需写明：学术论文 ML 架构图、白底、粉彩
 颜色含义:
 版式: A / B / C
 交付格式:
+标注语言: en | zh | bilingual
 ```
 
 ## 验收清单
 
 - [ ] 版式是 A/B/C（或明确组合）
-- [ ] 主数据流箭头完整、方向一致
-- [ ] 同类同色；Attention 有红虚线（或同等强调）
-- [ ] 涉及序列/矩阵时，至少有一处格子或候选列表
-- [ ] 放大区能看出内部运算，不是换皮同名方块
-- [ ] 公式/形状与模块对应
+- [ ] 主数据流箭头完整；侧向注入用了阴影箭头（若结构需要）
+- [ ] 同类同色；Attention 有红虚线（或同等强调）+ QKV
+- [ ] 涉及序列/矩阵时，至少有一处格子、codebook 叠或候选列
+- [ ] 压缩/混合态用了 hatch（若适用）
+- [ ] 放大区能看出内部运算（MatMul/Concat/kernel…），不是换皮同名方块
+- [ ] 公式/形状与模块对应；字体干净无衬线
 - [ ] 导出够清（长边建议 ≥ 2000px，或 SVG）
-- [ ] 与参考图并排看，风格同一路
+- [ ] 与参考图并排看，风格同一路——**不是教学卡片风**
 
 ## 交付
 
@@ -134,9 +161,10 @@ GenerateImage 时 prompt 需写明：学术论文 ML 架构图、白底、粉彩
 
 用户再说「还是这个风格，画某某模型」→ 直接走本 skill，继续用同目录参考图，不要换视觉体系。
 
-## 不要做
+## 不要做（反模式）
 
-- PPT 剪贴画、立体按钮、紫霓虹科技风
+- PPT 剪贴画、立体按钮、紫霓虹科技风、厚重阴影
 - 用纯 Mermaid 当终稿架构图
-- 总览和放大两套完全不同的画风
-- 无视参考图自己另起配色
+- 总览和放大两套完全不同的画风；无视参考图另起配色
+- **教学卡片粉彩絮叨**：叶子/灯泡图标、过度圆润「课件」美学、大段白话讲解框——除非用户明确要求教学/lesson 图
+- 省略 QKV、省略张量形状、用纯色大方块假装「放大」
