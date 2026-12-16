@@ -1,0 +1,17 @@
+{
+  "name": "paper-architecture-diagram",
+  "version": "1.0.0",
+  "displayName": "论文风架构图",
+  "description": "按参考图风格画 ML/推荐架构图（总览+放大、粉彩配色、张量格子）",
+  "entry": "SKILL.md",
+  "keywords": [
+    "paper-architecture-diagram",
+    "架构图",
+    "architecture diagram",
+    "paper figure",
+    "模型图",
+    "CCFormer",
+    "OSQ-VAE",
+    "做图"
+  ]
+}

@@ -4,21 +4,6 @@
   "layout": "skills/<package>",
   "packages": [
     {
-      "name": "ai-bottom-up",
-      "path": "skills/ai-bottom-up",
-      "entry": "SKILL.md",
-      "description": "自底向上讲解 LLM 聊天推理积木，并对照推荐架构中的同类算子",
-      "keywords": [
-        "ai-bottom-up",
-        "Transformer",
-        "LLM",
-        "attention",
-        "tokenization",
-        "KV cache",
-        "从零学AI"
-      ]
-    },
-    {
       "name": "alliance-workbench-api",
       "path": "skills/alliance-workbench-api",
       "entry": "SKILL.md",
@@ -149,6 +134,19 @@
       "description": "OLAP 取数→enrich→evaluate→write 流水线",
       "keywords": [
         "olap-pipeline-runner"
+      ]
+    },
+    {
+      "name": "paper-architecture-diagram",
+      "path": "skills/paper-architecture-diagram",
+      "entry": "SKILL.md",
+      "description": "按参考图风格画 ML/推荐架构图（总览+放大、粉彩配色、张量格子）",
+      "keywords": [
+        "paper-architecture-diagram",
+        "架构图",
+        "模型图",
+        "paper figure",
+        "做图"
       ]
     },
     {
