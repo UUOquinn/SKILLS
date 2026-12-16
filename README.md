@@ -8,6 +8,7 @@
 
 | Skill | 定位 | 入口 |
 |-------|------|------|
+| [ai-bottom-up](./skills/ai-bottom-up/) | **AI 自底向上** — LLM 聊天推理积木（张量→注意力→采样→KV cache），并对照推荐架构同类算子 | [SKILL.md](./skills/ai-bottom-up/SKILL.md) |
 | [alliance-workbench-api](./skills/alliance-workbench-api/) | **联盟工作台控制面** — 本机 `:3000` 全量 HTTP 契约：策略查询 / 审核编排 / 延期托管 / 定投 / 屏蔽 / 结构化查数 | [SKILL.md](./skills/alliance-workbench-api/SKILL.md) |
 | [ams-default-contact](./skills/ams-default-contact/) | **AMS 联系人** — 腾讯 DSP 服务商后台，API 批量选中子客「账户联系人」，禁止开户页逐条点选 | [SKILL.md](./skills/ams-default-contact/SKILL.md) |
 | [query-mapping](./skills/query-mapping/) | **取数口径引擎** — 时间 / 流量主 / 广告主 / 场景 / 转化目标 → 字段映射；离线 `DS_OFFLINE` vs 实时 `DS_REALTIME` | [SKILL.md](./skills/query-mapping/SKILL.md) |
