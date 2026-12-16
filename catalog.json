@@ -140,11 +140,11 @@
       "name": "paper-architecture-diagram",
       "path": "skills/paper-architecture-diagram",
       "entry": "SKILL.md",
-      "description": "按 CCFormer/OSQ-VAE 参考图风格绘制学术论文级 ML 架构图",
+      "description": "按参考图风格画 ML/推荐架构图（总览+放大、粉彩配色、张量格子）",
       "keywords": [
         "paper-architecture-diagram",
         "架构图",
-        "architecture diagram",
+        "模型图",
         "paper figure",
         "做图"
       ]

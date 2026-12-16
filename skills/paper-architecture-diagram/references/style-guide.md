@@ -1,45 +1,44 @@
-# 风格速查 · 对照参考图
+# 风格速查
 
-## 参考文件
+## 参考图
 
-| 文件 | 版式 | 可偷师的点 |
+| 文件 | 版式 | 要点 |
 | --- | --- | --- |
-| `ccformer-architecture.jpg` | 左总览 + 右三放大 | token 色带、Block×L 底、红虚线 Attention、Conv kernel 动画感、子空间斜线格子 |
-| `osq-vae-generative-rec.jpg` | 2×2 面板 | 紫 Encoder/Decoder、双通道 decode、竖条 TopK、双塔 Linear+L2、公式与 Loss 脚注 |
+| `ccformer-architecture.jpg` | 左总览 + 右三放大 | token 色带、Block×L 底、红虚线 Attention、Conv 滑窗、子空间斜线格子 |
+| `osq-vae-generative-rec.jpg` | 2×2 | 紫 Encoder/Decoder、双通道 decode、TopK 竖条、双塔 Linear+L2、公式与 Loss 脚注 |
 
-## 色板（近似，可微调但保持角色）
-
-```text
-target / item     #C6E6C3  浅绿
-user / interact  #B7D4F0  浅蓝
-sequence / neutral #D0D4DA 灰
-encode / time-pos #F2C59B  浅橙
-compress          #F0C0D0  浅粉
-attention stroke  #E85D5D  红虚线
-backbone enc/dec  #9B8FD9  紫
-rerank / score    #F0A66A  橙
-tower accent      #7CB89A  绿
-background        #FFFFFF  白
-ink               #2B2B2B  近黑文字
-```
-
-## 元件速记
-
-1. **Token 条**：横向圆角条，内嵌小色块表示多 token。
-2. **算子胶囊**：圆角矩形 + 居中英文名。
-3. **Attention 盒**：浅底 + 红虚线边 + 内嵌 Q/K/V 方块。
-4. **张量网格**：矩形网格，压缩用更矮/更窄的第二网格 + 箭头。
-5. **候选列**：多个竖向小圆角矩形叠成 TopK。
-6. **Loss 注**：小虚线框挂在面板底部。
-
-## Prompt 片段（GenerateImage）
+## 色值（可微调，角色不变）
 
 ```text
-Academic machine-learning paper architecture figure, white background,
-pastel color-coded modules, rounded rectangles, clean sans-serif labels,
-tensor as colored grids, Q K V small boxes inside attention with red dashed border,
-overview plus zoomed inset panels, thin black arrows, high information density,
-flat vector technical diagram, no 3D, no neon, no photo, no watermark
+目标/物品     #C6E6C3
+用户/交互     #B7D4F0
+序列/中性     #D0D4DA
+编码/时空     #F2C59B
+压缩          #F0C0D0
+Attention边   #E85D5D
+Encoder/Decoder #9B8FD9
+打分/rerank   #F0A66A
+双塔强调      #7CB89A
+背景          #FFFFFF
+文字          #2B2B2B
 ```
 
-务必同时传入本目录两张 jpg 作为 `reference_image_paths`。
+## 元件
+
+1. Token 条：横向圆角条，内嵌色块表示多个 token  
+2. 算子块：圆角矩形 + 居中英文名  
+3. Attention：浅底 + 红虚线边 + 内嵌 Q/K/V  
+4. 张量网格：压缩前后两格并用箭头连接  
+5. 候选列：多个竖向小圆角矩形表示 TopK  
+6. Loss 注：面板底部小虚线框  
+
+## GenerateImage 提示词（可直接用）
+
+```text
+学术论文机器学习架构图，白底，粉彩模块，圆角矩形，无衬线标签，
+张量用彩色格子表示，注意力框内有 Q K V 小方块和红色虚线边框，
+总览加放大面板，细黑箭头，信息密度高，平面矢量技术图，
+不要立体、不要霓虹、不要照片、不要水印
+```
+
+同时把本目录两张 jpg 放进 `reference_image_paths`。

@@ -1,8 +1,8 @@
 {
   "name": "paper-architecture-diagram",
   "version": "1.0.0",
-  "displayName": "Paper Architecture Diagram",
-  "description": "按 CCFormer/OSQ-VAE 参考图风格绘制学术论文级 ML 架构图",
+  "displayName": "论文风架构图",
+  "description": "按参考图风格画 ML/推荐架构图（总览+放大、粉彩配色、张量格子）",
   "entry": "SKILL.md",
   "keywords": [
     "paper-architecture-diagram",
