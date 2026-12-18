@@ -107,10 +107,11 @@ Hatch 不是装饰：有压缩或 mixing 步骤时才用，并与前后「未 ha
 
 ## 字体与数学
 
-- **正文字体**：干净无衬线（Helvetica / Arial / 系统 UI sans 一类）；不要手写、不要装饰衬线标题墙。
+- **正文字体**：干净无衬线。英文可用 Helvetica / Arial；中文优先 `Yuanti SC`、`Hiragino Sans GB` 这类圆体或人文无衬线。不要手写、不要装饰衬线标题墙，也不要整图使用又粗又方的界面黑体。
+- **字重**：标题中等字重，说明文字常规字重；不要标签、数字、注释全部加粗。
 - **数学**：斜体变量 + 上下标，LaTeX 感：`W_1^{pos}`、`W_1^{time}`、`S^{t,p}`、`X_{orth}`、`W_{orth}^T`、`Φ_l^{ctx}`、`σ(·)`、`TopK_B`、`L_{HPR}^l`。
-- **中文**：用户明确要求中文或双语时，模块标签可用中文；数学符号仍保持国际写法。
-- 密度：信息密、标签短；禁止大段段落说明。
+- **中文**：用户明确要求中文或双语时，模块标签可用中文；数学符号仍保持国际写法。读者可能不认识的名词，旁边加一句短注。
+- 密度：信息密、标签短；禁止大段段落说明。面板要铺满，下半截空白需要补格子、比例条或短注。
 
 ---
 
@@ -132,7 +133,7 @@ Hatch 不是装饰：有压缩或 mixing 步骤时才用，并与前后「未 ha
 
 ```text
 Academic ML paper architecture figure, white background, muted pastel modules
-(green/blue/red-pink/tan/grey roles), rounded rectangles, clean sans-serif labels,
+(green/blue/red-pink/tan/grey roles), rounded rectangles, soft humanist sans-serif labels, dense panels with little empty space,
 LaTeX-like math (L_s×d, W^{pos}, σ(·)), tensor grids with optional 45-degree hatch
 for compressed/mixed states, attention box with Q K V and red dashed border,
 overview plus zoom panels with dashed or grey rounded chrome, thin black solid
@@ -154,3 +155,4 @@ no 3D, no neon, no photo, no watermark, no teaching-card icons, no leaf/bulb cli
 | 放大区只是同名大方块 | 画出 QKV、格子、MatMul、kernel |
 | 主旁路都用同一种细黑线 | 侧向注入用阴影宽箭头 |
 | 无故斜线装饰 | hatch 只表示 compressed/mixed |
+| 面板大块留白、全图粗黑体 | 内容铺满；中文圆体或人文无衬线，字重分层 |
