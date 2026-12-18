@@ -1,6 +1,6 @@
 {
   "name": "paper-architecture-diagram",
-  "version": "1.2.0",
+  "version": "1.5.0",
   "displayName": "论文风架构图",
   "description": "Paper-style ML architecture figures: pastel roles, tensor grids, QKV, zoom panels (CCFormer/OSQ-VAE)",
   "entry": "SKILL.md",
