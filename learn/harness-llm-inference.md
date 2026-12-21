@@ -1,6 +1,6 @@
 # Harness 与模型：一轮从输入到输出
 
-对着这张图学。左边是总览，从下往上；每块标了 Harness 或模型。右边三块放大：Attention、Tokenizer 到 Next Token、无状态与两种 Cache 和 Usage。示意数字只用来看结构。
+对着这张图学。图分成三块虚线面板：(a) 是 Harness，(b) 是模型，(c) 是无状态、两种 Cache 和 Usage。每块标了 Harness 或模型。示意数字只用来看结构。
 
 ![Harness 与模型：一轮从输入到输出](harness-llm-inference.png)
 
@@ -8,10 +8,10 @@
 
 ## 怎么看
 
-1. 先看左边总览，从下往上。Token 条、格子和算子就是模块本身，Harness 或模型写在块里或块下。
-2. 再看颜色。蓝是 Prompt，灰是 System / History，tan 是 Tools 和 Tool Call，粉是 Attention、KV Cache 和 Output，绿是 Response 和 Cache。
-3. 每停一块，看它标的是 Harness 还是模型。Block × L 里有 Attention、Q / K / V、FFN、Residual，以及 Tool Call 和 Run Tool。
-4. 最后看右边三块虚线放大：Attention 计算、Tokenizer 到 Next Token、无状态与两种 Cache 和 Usage。
+1. 先看 (a)。Harness 收下 Prompt，拼 Context，发 HTTP Request。模型若提出 Tool Call，由 Harness 执行并写回。最后由 Harness 做 Stream、写 History、记 Usage。
+2. 再看 (b)。模型做 Tokenizer、Embedding、Block × L、Logits 和 Next Token。Block 里有 Attention、Q / K / V、FFN 和 Residual。
+3. 再看颜色。蓝是 Prompt，灰是 System / History，tan 是 Tools 和 Tool Call，粉是 Attention、KV Cache 和 Output，绿是 Response 和 Cache。
+4. 最后看 (c)。模型无状态，History 每次由 Harness 重发。KV Cache 和 Harness Cache 不是同一种东西。Usage 是会话加总。
 
 ## 边界
 
@@ -22,7 +22,7 @@
 | Harness | 收 Prompt、拼 Context、发 HTTP、跑工具、写回、流式渲染、写 History、记 Usage | 不算下一个 Token |
 | 模型 | 切 Token、查 Embedding、做多层计算、采样、必要时吐出 Tool Call | 不存上一轮，不执行工具，不画界面 |
 
-## 左边，从下往上
+## (a) Harness
 
 ### Harness · Receive
 
@@ -35,6 +35,8 @@ Harness 把 System、History、Prompt、Tools 拼成这一次的 Context。Conte
 ### Harness · HTTP Request
 
 Harness 把拼好的 Context 发给模型接口。失败和超时由 Harness 重试。
+
+## (b) 模型
 
 ### 模型 · Tokenizer
 
@@ -84,7 +86,7 @@ Harness 把 Tool result 写回 Context，并再次带上 System、History、Prom
 
 Usage 是 Harness 记的账，不是模型在画用量面板。
 
-## 右边三块放大
+## (c) 边界
 
 ### Stateless · 模型无状态
 

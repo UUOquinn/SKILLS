@@ -7,554 +7,407 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #fff; }
   body {
-    color: #222;
+    color: #24303a;
     font-family: "Yuanti SC", "Hiragino Sans GB", "PingFang SC", "Helvetica Neue", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .page { width: 1840px; padding: 16px 22px 16px; background: #fff; }
-  h1 { font-size: 30px; font-weight: 600; }
+  .page { width: 1720px; padding: 18px 18px 16px; background: #fff; }
+  h1 { font-size: 28px; font-weight: 650; margin-bottom: 12px; }
   .board {
     display: grid;
-    grid-template-columns: 960px 1fr;
-    gap: 28px;
-    margin-top: 8px;
-    align-items: stretch;
-    position: relative;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 14px;
   }
-  .left { position: relative; }
-  .spine {
+  .panel {
+    border: 2px dashed #8b97a3;
+    border-radius: 18px;
+    background: #fff;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0;
-    padding: 2px 6px;
+    min-height: 560px;
   }
-  .stage {
+  .panel.a { border-color: #8aa0b8; }
+  .panel.b { border-color: #c4a57a; }
+  .panel.c { grid-column: 1 / -1; border-color: #8aaf8e; min-height: 0; }
+  .panel h2 {
+    font-size: 20px;
+    font-weight: 650;
+    padding: 9px 16px 8px;
+    border-bottom: 1.5px dashed #c5ced6;
+  }
+  .panel.a h2 { background: #e5f1fb; color: #1f4e79; }
+  .panel.b h2 { background: #fbf3d8; color: #7a5420; }
+  .panel.c h2 { background: #e7f5e8; color: #1f6a3a; }
+  .body { padding: 12px 14px 14px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .panel.a .body { justify-content: space-between; }
+  .panel.a .lane { flex: 1; }
+  .panel.a .box { justify-content: center; }
+  .lane { display: flex; align-items: stretch; gap: 8px; }
+  .box {
+    border: 1.4px solid #3a4650;
+    border-radius: 10px;
+    background: #f7f8f9;
+    padding: 8px 8px 7px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    position: relative;
-    width: 100%;
+    gap: 6px;
+    min-width: 0;
   }
-  .stack { display: flex; flex-direction: column; align-items: center; }
-  .mark {
-    margin-top: 2px;
-    white-space: nowrap;
-    font-size: 12px;
-    color: #5c6b78;
+  .box.grow { flex: 1; }
+  .box h3 { font-size: 14px; font-weight: 650; }
+  .box h3 small { font-weight: 500; color: #5c6b78; margin-left: 4px; }
+  .box.blue { background: #e7f1fa; }
+  .box.gray { background: #eef0f3; }
+  .box.tan { background: #fbf1e4; }
+  .box.green { background: #eaf6ea; }
+  .box.pink { background: #fbeaef; }
+  .arrow {
+    align-self: center;
+    width: 22px; height: 12px; flex: none;
+    background: #4d5b66;
+    clip-path: polygon(0 28%, 62% 28%, 62% 0, 100% 50%, 62% 100%, 62% 72%, 0 72%);
   }
-  .mark b { font-weight: 600; }
-  .mark .h { color: #2f5f8a; }
-  .mark .m { color: #8a4d66; }
-  .up { height: 14px; display: flex; align-items: center; justify-content: center; }
-  .bar {
-    border: 1.25px solid #2c2c2c;
-    border-radius: 7px;
-    min-height: 34px;
-    padding: 3px 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+  .down {
+    align-self: center;
+    width: 12px; height: 16px;
+  }
+  .cards { display: flex; gap: 6px; }
+  .card {
+    flex: 1;
+    min-height: 52px;
+    border: 1.2px solid #2c333a;
+    border-radius: 8px;
+    padding: 5px 4px;
     text-align: center;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.15;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.2;
   }
-  .bar small { font-weight: 400; font-size: 11px; color: #333; }
+  .card small { display: block; font-weight: 450; font-size: 11px; color: #333; margin-top: 2px; }
   .blue { background: #c5daf0; }
   .green { background: #c6e6c3; }
   .gray { background: #d0d4da; }
   .tan { background: #f2c59b; }
   .pink { background: #f0c0d0; }
   .pale { background: #f4f5f6; }
-  .strip {
-    display: flex;
-    border: 1.25px solid #2c2c2c;
-    border-radius: 7px;
-    overflow: hidden;
-    min-height: 36px;
-  }
-  .strip span {
-    min-width: 112px;
-    padding: 3px 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    border-right: 1px solid #2c2c2c;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.1;
-  }
-  .strip span:last-child { border-right: 0; }
-  .strip small { font-weight: 400; font-size: 11px; }
-  .op {
-    min-width: 280px;
-    min-height: 32px;
-    padding: 3px 14px;
-    border: 1.25px solid #2c2c2c;
-    border-radius: 7px;
-    background: #f4f5f6;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 600;
-  }
+  .note { font-size: 12px; color: #5c6b78; line-height: 1.35; }
   .cells, .ids { display: flex; }
   .cells i, .ids i, .grid i {
     font-style: normal;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #2c2c2c;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #2c333a;
     margin-left: -1px;
     background: #fff;
-    font-size: 12px;
+    font-size: 13px;
   }
-  .cells i { width: 44px; height: 28px; }
-  .cells.tok i { background: #d0d4da; width: 50px; }
+  .cells i { width: 42px; height: 30px; }
+  .cells.tok i { width: 50px; background: #d0d4da; }
   .cells.out i { width: 50px; height: 30px; background: #d0d4da; }
   .cells.out i.pick { background: #c6e6c3; }
-  .ids i {
-    width: 50px; height: 26px;
-    background: #eef2f5;
-    font-family: "Helvetica Neue", sans-serif;
-    font-size: 12px;
-  }
-  .rowc { display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .arrh {
-    width: 22px; height: 10px; flex: none; background: #4d5b66;
-    clip-path: polygon(0 28%, 62% 28%, 62% 0, 100% 50%, 62% 100%, 62% 72%, 0 72%);
-  }
-  .grid { display: grid; border-top: 1px solid #2c2c2c; border-left: 1px solid #2c2c2c; }
-  .grid i { margin: 0; border: 0; border-right: 1px solid #2c2c2c; border-bottom: 1px solid #2c2c2c; }
-  .emb { grid-template-columns: repeat(8, 16px); grid-auto-rows: 14px; }
+  .ids i { width: 52px; height: 26px; background: #eef2f5; font-family: "Helvetica Neue", sans-serif; }
+  .rowc { display: flex; align-items: center; gap: 8px; }
+  .grid { display: grid; border-top: 1px solid #2c333a; border-left: 1px solid #2c333a; }
+  .grid i { margin: 0; border: 0; border-right: 1px solid #2c333a; border-bottom: 1px solid #2c333a; }
+  .emb { grid-template-columns: repeat(8, 18px); grid-auto-rows: 16px; }
   .emb i { background: #d5e6f6; }
   .emb i.hi { background: #8fb4dc; }
-  .kgrid { grid-template-columns: repeat(6, 15px); grid-auto-rows: 13px; }
-  .kgrid i { background: #f6d5df; }
-  .vgrid { grid-template-columns: repeat(6, 15px); grid-auto-rows: 13px; }
-  .vgrid i { background: #f3e4ea; }
-  .shape { font-family: "Helvetica Neue", sans-serif; font-style: italic; font-size: 12px; color: #333; }
+  .shape { font-family: "Helvetica Neue", sans-serif; font-style: italic; font-size: 13px; }
   .block {
-    width: 780px;
     background: #fbf6f0;
-    border: 1.4px solid #e4d3c2;
+    border: 1.4px solid #e0ccb6;
     border-radius: 12px;
-    padding: 20px 12px 10px;
-    position: relative;
+    padding: 8px 10px 10px;
   }
-  .block .btag { position: absolute; right: 12px; top: 4px; font-size: 14px; font-weight: 600; }
-  .block .who { position: absolute; left: 12px; top: 5px; font-size: 12px; color: #8a4d66; }
-  .binner {
-    display: grid;
-    grid-template-columns: 168px 1fr 156px;
-    gap: 6px;
-    align-items: center;
-  }
-  .kvside, .toolside { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .core { display: flex; flex-direction: column; align-items: center; }
+  .block .tag { display: flex; justify-content: space-between; font-size: 14px; font-weight: 650; margin-bottom: 8px; }
+  .binner { display: grid; grid-template-columns: 118px 1fr; gap: 8px; align-items: center; }
+  .kv { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .kgrid { grid-template-columns: repeat(6, 14px); grid-auto-rows: 12px; }
+  .kgrid i { background: #f6d5df; }
+  .vgrid { grid-template-columns: repeat(6, 14px); grid-auto-rows: 12px; }
+  .vgrid i { background: #f3e4ea; }
+  .core { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .attn {
-    width: 214px;
-    border: 1.7px dashed #e85d5d;
-    border-radius: 6px;
-    background: #f6cfd4;
-    padding: 6px 8px 7px;
+    width: 100%;
+    border: 1.8px dashed #e85d5d;
+    border-radius: 8px;
+    background: #f8d5db;
+    padding: 7px 8px 8px;
     text-align: center;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 650;
   }
-  .qkv { display: flex; gap: 5px; justify-content: center; margin-top: 4px; }
+  .qkv { display: flex; gap: 6px; justify-content: center; margin-top: 5px; }
   .qkv i {
-    width: 26px; height: 24px;
-    border: 1.15px solid #2c2c2c;
-    border-radius: 3px;
+    width: 28px; height: 26px;
+    border: 1.2px solid #2c333a; border-radius: 4px;
     background: #e8eaed;
     display: flex; align-items: center; justify-content: center;
-    font-style: normal; font-size: 12px; font-weight: 600;
+    font-style: normal; font-size: 13px; font-weight: 650;
     font-family: "Helvetica Neue", sans-serif;
   }
   .qkv i.q { background: #c5daf0; }
-  .ffn {
-    width: 214px; min-height: 30px; margin-top: 7px;
-    border: 1.25px solid #2c2c2c; border-radius: 7px; background: #f0c0d0;
+  .ffn, .res {
+    width: 280px;
+    min-height: 32px;
+    border: 1.3px solid #2c333a;
+    border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 600;
+    font-size: 14px; font-weight: 650;
   }
-  .resrow { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+  .ffn { background: #f0c0d0; }
+  .res { background: #f4f5f6; }
+  .resrow { display: flex; align-items: center; gap: 8px; width: 100%; }
   .plus {
-    width: 26px; height: 26px; border: 1.3px solid #2c2c2c; border-radius: 50%;
+    width: 28px; height: 28px; flex: none;
+    border: 1.3px solid #2c333a; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 16px; background: #fff;
-  }
-  .res {
-    width: 170px; min-height: 30px;
-    border: 1.25px solid #2c2c2c; border-radius: 7px; background: #f4f5f6;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 600;
+    background: #fff; font-size: 16px;
   }
   .inject {
-    width: 42px; height: 20px;
-    background: linear-gradient(90deg, rgba(150,170,190,.12), rgba(110,140,170,.62));
-    clip-path: polygon(0 26%, 70% 26%, 70% 0, 100% 50%, 70% 100%, 70% 74%, 0 74%);
+    width: 36px; height: 18px;
+    background: linear-gradient(90deg, rgba(150,170,190,.15), rgba(110,140,170,.65));
+    clip-path: polygon(0 26%, 68% 26%, 68% 0, 100% 50%, 68% 100%, 68% 74%, 0 74%);
   }
-  .kvjoin { display: flex; align-items: center; gap: 4px; }
-  .logits { display: flex; align-items: flex-end; gap: 10px; height: 78px; overflow: visible; }
-  .colb { overflow: visible; }
-  .colb { width: 40px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
-  .colb i { display: block; width: 26px; border: 1.15px solid #2c2c2c; background: #fff; border-radius: 3px 3px 0 0; }
+  .kvline { display: flex; align-items: center; gap: 4px; }
+  .kvstack { display: flex; flex-direction: column; gap: 3px; }
+  .logits { display: flex; align-items: flex-end; gap: 10px; height: 84px; }
+  .colb { width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
+  .colb i { display: block; width: 28px; border: 1.2px solid #2c333a; background: #fff; border-radius: 3px 3px 0 0; }
   .colb.pick i { background: #c6e6c3; }
-  .colb b { font-family: "Helvetica Neue", sans-serif; font-size: 12px; font-weight: 700; }
-  .colb span { font-size: 12px; margin-top: 1px; }
-  .zoom .logits { gap: 12px; }
-  .outs { display: flex; gap: 8px; }
-  .outs .bar { min-width: 118px; }
-  .right { display: flex; flex-direction: column; gap: 10px; }
-  .zoom {
-    border: 1.6px dashed #8e98a3;
-    border-radius: 14px;
-    background: #fff;
+  .colb b { font-family: "Helvetica Neue", sans-serif; font-size: 12px; }
+  .colb span { font-size: 12px; }
+  .split { display: grid; grid-template-columns: 1.15fr 1fr 0.85fr; gap: 10px; }
+  .sub {
+    border: 1.4px dashed #b7c0c8;
+    border-radius: 12px;
+    padding: 8px 10px 10px;
     display: flex;
     flex-direction: column;
+    gap: 7px;
+  }
+  .sub h3 { font-size: 15px; font-weight: 650; }
+  .req { display: flex; align-items: center; gap: 6px; }
+  .req b { width: 52px; flex: none; font-size: 12px; }
+  .chip {
+    flex: 1; min-height: 28px;
+    border: 1.15px solid #2c333a; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+  }
+  .nums { display: flex; gap: 8px; margin-top: auto; }
+  .num {
     flex: 1;
+    border: 1.2px solid #2c333a;
+    border-radius: 8px;
+    padding: 6px 8px;
   }
-  .zoom h2 {
-    font-size: 16px;
-    font-weight: 600;
-    padding: 7px 12px 6px;
-    border-bottom: 1px dashed #c5ced6;
-    border-radius: 12px 12px 0 0;
+  .num .n { font-family: "Helvetica Neue", sans-serif; font-size: 26px; font-weight: 700; line-height: 1; }
+  .num .k { font-size: 13px; font-weight: 650; }
+  .num .s { font-size: 11px; color: #5c6b78; }
+  .num.in { background: #e7f1fa; } .num.in .n { color: #1d4f78; }
+  .num.ca { background: #e7f5e6; } .num.ca .n { color: #2c6b45; }
+  .num.ou { background: #f8e8ee; } .num.ou .n { color: #8a3d5c; }
+  .formula { font-family: "Helvetica Neue", sans-serif; font-style: italic; font-size: 13px; }
+  .mini {
+    border: 1.15px solid #2c333a; border-radius: 6px;
+    padding: 3px 8px; background: #f4f5f6;
+    font-size: 12px; font-family: "Helvetica Neue", sans-serif;
   }
-  .zoom.a { flex: 1.05; }
-  .zoom.b { flex: 1.35; }
-  .zoom.c { flex: 1.15; }
-  .zoom.a h2 { background: #f8eef1; }
-  .zoom.b h2 { background: #eef4fa; }
-  .zoom .cells i { width: 36px; height: 26px; }
-  .zoom .cells.tok i, .zoom .cells.out i, .zoom .ids i { width: 42px; }
-  .zoom.c h2 { background: #f8f3ea; }
-  .zbody { padding: 10px 12px 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 8px; }
-  .zbody > * { flex-shrink: 0; }
-  .zline { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
-  .qlab { width: 74px; flex: none; font-size: 12px; color: #3d4c59; font-weight: 600; }
-  .score { grid-template-columns: repeat(4, 22px); grid-auto-rows: 20px; }
+  .qmat { grid-template-columns: repeat(6, 16px); grid-auto-rows: 14px; }
+  .qmat i { background: #d5e6f6; }
+  .score { grid-template-columns: repeat(4, 18px); grid-auto-rows: 16px; }
   .score i { background: #fbe8ec; }
   .score i.hi { background: #e7a3b2; }
-  .qmat { grid-template-columns: repeat(6, 18px); grid-auto-rows: 16px; }
-  .qmat i { background: #d5e6f6; }
-  .kmat { grid-template-columns: repeat(6, 18px); grid-auto-rows: 16px; }
-  .kmat i { background: #f6d5df; }
-  .vmat { grid-template-columns: repeat(6, 18px); grid-auto-rows: 16px; }
-  .vmat i { background: #f7e7ed; }
-  .omat { grid-template-columns: repeat(6, 18px); grid-auto-rows: 16px; }
-  .omat i { background: #d7e7f6; }
-  .miniop {
-    border: 1.15px solid #2c2c2c;
-    border-radius: 5px;
-    padding: 3px 7px;
-    background: #f4f5f6;
-    font-size: 12px;
-    font-family: "Helvetica Neue", sans-serif;
-  }
-  .formula { font-family: "Helvetica Neue", sans-serif; font-style: italic; font-size: 13px; }
-  .lookup { display: flex; flex-direction: column; gap: 4px; }
-  .lrow { display: flex; align-items: center; gap: 8px; }
-  .lrow .id { width: 42px; font-family: "Helvetica Neue", sans-serif; font-size: 12px; text-align: right; }
-  .vec { display: flex; flex: 1; }
-  .vec i { flex: 1; height: 16px; border: 1px solid #2c2c2c; margin-left: -1px; background: #d5e6f6; font-style: normal; }
-  .vec.hi i { background: #8fb4dc; }
-  .req { display: flex; align-items: center; gap: 6px; }
-  .req b { width: 52px; flex: none; font-size: 12px; font-weight: 600; }
-  .chip {
-    flex: 1; min-width: 0; min-height: 26px;
-    border: 1.1px solid #2c2c2c; border-radius: 5px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px;
-  }
-  .split2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 12px; }
-  .subh { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-  .nums { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  .num { display: flex; align-items: baseline; gap: 8px; }
-  .num .n { font-family: "Helvetica Neue", sans-serif; font-size: 26px; font-weight: 700; line-height: 1; }
-  .num .k { font-size: 13px; font-weight: 600; }
-  .num .s { font-size: 11px; color: #5c6b78; }
-  .num.in .n { color: #1d4f78; }
-  .num.ca .n { color: #2c6b45; }
-  .num.ou .n { color: #8a3d5c; }
-  .track { height: 8px; border: 1px solid #c5ced6; margin-top: 4px; background: #fff; }
-  .track i { display: block; height: 100%; }
-  .num.in .track i { width: 36%; background: #c5daf0; }
-  .num.ca .track i { width: 84%; background: #c6e6c3; }
-  .num.ou .track i { width: 16%; background: #f0c0d0; }
-  .note { font-size: 12px; color: #5c6b78; }
-  .links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .back {
-    position: absolute;
-    right: 18px;
-    top: 430px;
-    width: 118px;
-    height: 250px;
-    pointer-events: none;
-  }
 </style>
 </head>
 <body>
   <div class="page">
     <h1>Harness 与模型：一轮从输入到输出</h1>
-    <div class="board" id="board">
-      <svg class="links" id="links" aria-hidden="true"></svg>
-      <section class="left">
-        <div class="spine">
-          <div class="stage">
-            <div class="outs">
-              <div class="bar blue">Input<small>36 · Harness</small></div>
-              <div class="bar green">Cache<small>84 · Harness</small></div>
-              <div class="bar pink">Output<small>12 · Harness</small></div>
+    <div class="board">
+      <section class="panel a">
+        <h2>(a) Harness · 外壳怎么走完这一轮</h2>
+        <div class="body">
+          <div class="lane">
+            <div class="box blue grow">
+              <h3>Receive <small>Harness</small></h3>
+              <div class="card blue">Prompt<small>先看懂一轮</small></div>
+              <div class="note">用户的话先到外壳，模型此时还没开始算。</div>
+            </div>
+            <div class="arrow"></div>
+            <div class="box gray grow">
+              <h3>Assemble Context <small>Harness</small></h3>
+              <div class="cards">
+                <div class="card gray">System<small>系统提示</small></div>
+                <div class="card gray">History<small>上一轮</small></div>
+                <div class="card blue">Prompt<small>先看懂一轮</small></div>
+                <div class="card tan">Tools<small>search / read</small></div>
+              </div>
+              <div class="note">Context window 是这一次能装下的长度。超长历史由 Harness 取舍。</div>
             </div>
           </div>
-          <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-          <div class="stage">
-            <div class="bar pale" style="min-width:280px">Stream + History<small>Harness · 渲染并写回</small></div>
-          </div>
-          <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-          <div class="stage">
-            <div class="cells out"><i>先</i><i>看</i><i>懂</i><i>一轮</i><i class="pick">完</i></div>
-            <div class="mark">Response Tokens · 模型</div>
-          </div>
-          <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-          <div class="stage" id="logits">
-            <div class="logits">
-              <div class="colb"><b>1.2</b><i style="height:20px"></i><span>的</span></div>
-              <div class="colb"><b>2.1</b><i style="height:32px"></i><span>了</span></div>
-              <div class="colb pick"><b>4.8</b><i style="height:56px"></i><span>完</span></div>
-              <div class="colb"><b>0.9</b><i style="height:14px"></i><span>吗</span></div>
-              <div class="colb"><b>1.7</b><i style="height:26px"></i><span>吧</span></div>
+          <div class="lane">
+            <div class="box pale grow">
+              <h3>HTTP Request <small>Harness</small></h3>
+              <div class="card pale">Context → Model API<small>超时和失败由 Harness 重试</small></div>
+              <div class="note">这一包 Context 交给 (b)。模型算完后，Token 或 Tool Call 回到外壳。</div>
             </div>
-            <div class="mark">Logits → Softmax → Next Token · 模型</div>
+            <div class="box tan grow">
+              <h3>Tool loop <small>Harness</small></h3>
+              <div class="cards">
+                <div class="card tan">Tool Call<small>模型提出</small></div>
+                <div class="card tan">Run Tool<small>Harness 执行</small></div>
+                <div class="card tan">Write Back<small>写回 Context</small></div>
+              </div>
+              <div class="note">模型不执行工具。写回后再发 HTTP Request，History 仍由 Harness 重发。</div>
+            </div>
           </div>
-          <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-          <div class="block" id="block">
-            <div class="who">模型</div>
-            <div class="btag">Block × L</div>
+          <div class="lane">
+            <div class="box green grow">
+              <h3>Stream + History <small>Harness</small></h3>
+              <div class="cells out"><i>先</i><i>看</i><i>懂</i><i>一轮</i><i class="pick">完</i></div>
+              <div class="note">模型一边吐 Token，Harness 一边显示。回答结束后写回 History。</div>
+            </div>
+            <div class="arrow"></div>
+            <div class="box grow">
+              <h3>Usage <small>Harness</small></h3>
+              <div class="nums">
+                <div class="num in"><div class="k">Input</div><div class="n">36</div><div class="s">送入 Token</div></div>
+                <div class="num ca"><div class="k">Cache</div><div class="n">84</div><div class="s">前缀复用</div></div>
+                <div class="num ou"><div class="k">Output</div><div class="n">12</div><div class="s">新生成</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="box gray">
+            <h3>Context window <small>Harness</small></h3>
+            <div class="cards">
+              <div class="card gray">System 8</div>
+              <div class="card gray">History 12</div>
+              <div class="card blue">Prompt 6</div>
+              <div class="card tan">Tools 10</div>
+            </div>
+            <div class="note">这一次组装时的长度预算。它和 Usage 的会话加总不是同一本账。</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel b">
+        <h2>(b) 模型 · Context 怎么算出下一个 Token</h2>
+        <div class="body">
+          <div class="box grow">
+            <h3>Tokenizer <small>模型</small></h3>
+            <div class="rowc">
+              <div class="cells"><i>先</i><i>看</i><i>懂</i><i>一</i><i>轮</i></div>
+              <div class="shape">字 5</div>
+              <div class="arrow"></div>
+              <div class="cells tok"><i>先</i><i>看</i><i>懂</i><i>一轮</i></div>
+              <div class="shape">T 4</div>
+              <div class="arrow"></div>
+              <div class="ids"><i>1182</i><i>904</i><i>331</i><i>2760</i></div>
+            </div>
+          </div>
+          <div class="box grow">
+            <h3>Embedding <small>模型</small></h3>
+            <div class="rowc">
+              <div class="ids"><i>1182</i><i>904</i><i>331</i><i>2760</i></div>
+              <div class="arrow"></div>
+              <div class="grid emb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="shape">T × d</div>
+            </div>
+            <div class="note">每个 Token ID 查出一行长度为 d 的向量。到这里处理的是数字。</div>
+          </div>
+          <div class="block">
+            <div class="tag"><span>模型</span><span>Block × L</span></div>
             <div class="binner">
-              <div class="kvside" id="kv">
+              <div class="kv">
                 <div class="shape">KV Cache</div>
-                <div class="kvjoin">
-                  <div>
-                    <div class="grid kgrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                    <div class="shape">K</div>
-                  </div>
-                  <div>
-                    <div class="grid vgrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                    <div class="shape">V</div>
+                <div class="kvline">
+                  <div class="kvstack">
+                    <div><div class="grid kgrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shape">K</div></div>
+                    <div><div class="grid vgrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shape">V</div></div>
                   </div>
                   <div class="inject"></div>
                 </div>
                 <div class="shape">T × d</div>
               </div>
               <div class="core">
-                <div class="resrow">
-                  <div class="plus">+</div>
-                  <div class="res">Residual</div>
-                </div>
-                <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-                <div class="ffn">FFN / MLP</div>
-                <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-                <div class="attn" id="attn">Attention
+                <div class="attn">Attention
                   <div class="qkv"><i class="q">Q</i><i>K</i><i>V</i></div>
+                  <div class="rowc" style="justify-content:center; margin-top:6px">
+                    <div class="grid qmat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    <div class="mini">QKᵀ/√d</div>
+                    <div class="grid score"><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i></div>
+                    <div class="mini">Softmax · V</div>
+                  </div>
                 </div>
-              </div>
-              <div class="toolside" id="tools">
-                <div class="bar tan" style="min-width:128px">Run Tool<small>Harness 执行</small></div>
-                <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-                <div class="bar tan" style="min-width:128px">Tool Call<small>模型提出</small></div>
-                <div class="mark">写回后再请求</div>
+                <div class="ffn">FFN / MLP</div>
+                <div class="resrow"><div class="plus">+</div><div class="res">Residual</div></div>
               </div>
             </div>
           </div>
-          <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-          <div class="stage">
+          <div class="box pink grow">
+            <h3>Logits → Softmax → Next Token <small>模型</small></h3>
             <div class="rowc">
-              <div class="grid emb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              <div class="shape">T × d</div>
+              <div class="logits">
+                <div class="colb"><b>1.2</b><i style="height:18px"></i><span>的</span></div>
+                <div class="colb"><b>2.1</b><i style="height:30px"></i><span>了</span></div>
+                <div class="colb pick"><b>4.8</b><i style="height:54px"></i><span>完</span></div>
+                <div class="colb"><b>0.9</b><i style="height:14px"></i><span>吗</span></div>
+                <div class="colb"><b>1.7</b><i style="height:24px"></i><span>吧</span></div>
+              </div>
+              <div class="arrow"></div>
+              <div class="cells out"><i>先</i><i>看</i><i>懂</i><i>一轮</i><i class="pick">完</i></div>
             </div>
-            <div class="mark">Embedding · 模型</div>
-          </div>
-          <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-          <div class="stage" id="tok">
-            <div class="rowc">
-              <div class="cells"><i>先</i><i>看</i><i>懂</i><i>一</i><i>轮</i></div>
-              <div class="arrh"></div>
-              <div class="cells tok"><i>先</i><i>看</i><i>懂</i><i>一轮</i></div>
-              <div class="arrh"></div>
-              <div class="ids"><i>1182</i><i>904</i><i>331</i><i>2760</i></div>
-            </div>
-            <div class="mark">Tokenizer · 模型</div>
-          </div>
-          <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-          <div class="stage" id="http">
-            <div class="bar pale" style="min-width:280px">HTTP Request<small>Harness · Context → API</small></div>
-          </div>
-          <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-          <div class="stage" id="ctx">
-            <div class="strip">
-              <span class="gray">System<small>系统提示</small></span>
-              <span class="gray">History<small>上一轮</small></span>
-              <span class="blue">Prompt<small>先看懂一轮</small></span>
-              <span class="tan">Tools<small>search / read</small></span>
-            </div>
-            <div class="mark">Assemble Context · Harness</div>
-          </div>
-          <div class="up"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 13 V4" stroke="#222" stroke-width="1.3"/><path d="M2 5.5 L6 1.5 L10 5.5" fill="#222"/></svg></div>
-          <div class="stage">
-            <div class="bar blue" style="min-width:240px">Prompt<small>先看懂一轮 · Harness</small></div>
+            <div class="formula">选出后接回序列，再算下一个 Token，直到 Stop。</div>
           </div>
         </div>
       </section>
-      <div class="right">
-        <section class="zoom a" id="za">
-          <h2>Attention · 模型</h2>
-          <div class="zbody">
-            <div class="zline">
-              <div class="qlab">X · T × d</div>
-              <div class="grid qmat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              <div class="arrh"></div>
-              <div class="miniop">Wq Wk Wv</div>
-              <div class="arrh"></div>
-              <div>
-                <div class="grid qmat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                <div class="shape">Q</div>
-              </div>
-              <div>
-                <div class="grid kmat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                <div class="shape">K</div>
-              </div>
-              <div>
-                <div class="grid vmat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                <div class="shape">V</div>
-              </div>
-            </div>
-            <div class="zline">
-              <div class="qlab">QKᵀ / √d</div>
-              <div class="grid score"><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i></div>
-              <div class="arrh"></div>
-              <div class="miniop">Softmax</div>
-              <div class="arrh"></div>
-              <div class="grid score"><i class="hi"></i><i></i><i></i><i></i><i></i><i class="hi"></i><i></i><i></i><i></i><i></i><i class="hi"></i><i></i><i></i><i></i><i></i><i class="hi"></i></div>
-              <div class="arrh"></div>
-              <div class="miniop">· V</div>
-              <div class="arrh"></div>
-              <div>
-                <div class="grid omat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                <div class="shape">T × d</div>
-              </div>
-            </div>
-            <div class="formula">Attention(Q, K, V) = Softmax(QKᵀ / √d) V</div>
-          </div>
-        </section>
-        <section class="zoom b" id="zb">
-          <h2>Tokenizer → Next Token · 模型</h2>
-          <div class="zbody">
-            <div class="zline">
-              <div class="cells"><i>先</i><i>看</i><i>懂</i><i>一</i><i>轮</i></div>
-              <div class="shape">字 5</div>
-              <div class="arrh"></div>
-              <div class="cells tok"><i>先</i><i>看</i><i>懂</i><i>一轮</i></div>
-              <div class="shape">T 4</div>
-              <div class="arrh"></div>
-              <div class="ids"><i>1182</i><i>904</i><i>331</i><i>2760</i></div>
-            </div>
-            <div class="zline">
-              <div class="shape">Embedding</div>
-              <div class="grid emb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              <div class="shape">T × d</div>
-            </div>
-            <div class="zline">
-              <div class="logits" style="height:78px">
-                <div class="colb"><b>0.08</b><i style="height:10px"></i><span>的</span></div>
-                <div class="colb"><b>0.14</b><i style="height:16px"></i><span>了</span></div>
-                <div class="colb pick"><b>0.51</b><i style="height:34px"></i><span>完</span></div>
-                <div class="colb"><b>0.06</b><i style="height:8px"></i><span>吗</span></div>
-                <div class="colb"><b>0.21</b><i style="height:22px"></i><span>吧</span></div>
-              </div>
-              <div class="arrh"></div>
-              <div class="cells out"><i>先</i><i>看</i><i>懂</i><i>一轮</i><i class="pick">完</i></div>
-              <div class="shape">Next Token</div>
-            </div>
-          </div>
-        </section>
-        <section class="zoom c" id="zc">
-          <h2>Stateless · Cache · Usage</h2>
-          <div class="zbody">
-            <div>
-              <div class="subh">模型无状态 · Harness 每次重发</div>
+
+      <section class="panel c">
+        <h2>(c) 边界 · 无状态、两种 Cache、Usage</h2>
+        <div class="body">
+          <div class="split">
+            <div class="sub">
+              <h3>Stateless · 模型无状态</h3>
               <div class="req"><b>第 1 次</b><div class="chip gray">System</div><div class="chip gray">History</div><div class="chip blue">Prompt</div><div class="chip tan">Tools</div></div>
-              <div class="req" style="margin-top:4px"><b>第 2 次</b><div class="chip gray">System</div><div class="chip gray">History</div><div class="chip blue">Prompt</div><div class="chip tan">Tool result</div></div>
-              <div class="req" style="margin-top:4px"><b>第 3 次</b><div class="chip gray">System</div><div class="chip gray">History + 答</div><div class="chip blue">新 Prompt</div><div class="chip tan">Tools</div></div>
-            </div>
-            <div class="split2">
-              <div>
-                <div class="subh">KV Cache · 模型</div>
-                <div class="zline">
-                  <div class="grid kmat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                  <div class="grid vmat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                  <div class="shape">K / V · T × d</div>
-                </div>
-                <div class="note">只服务同一轮生成下一个 Token</div>
-              </div>
-              <div>
-                <div class="subh">Harness Cache · 外壳</div>
-                <div class="req">
-                  <div class="chip green">System</div>
-                  <div class="chip green">History</div>
-                  <div class="chip pale">Prompt</div>
-                  <div class="chip pale">Tools</div>
-                </div>
-                <div class="note" style="margin-top:4px">前缀能否复用，记在 Usage 的 Cache</div>
+              <div class="req"><b>第 2 次</b><div class="chip gray">System</div><div class="chip gray">History</div><div class="chip blue">Prompt</div><div class="chip tan">Tool result</div></div>
+              <div class="req"><b>第 3 次</b><div class="chip gray">System</div><div class="chip gray">History + 答</div><div class="chip blue">新 Prompt</div><div class="chip tan">Tools</div></div>
+              <div class="note">History 存在 Harness 里。每次请求都由 Harness 重发。模型只看见这一包 Context。</div>
+              <div class="cards">
+                <div class="card gray">第 1 次<small>开场</small></div>
+                <div class="card tan">第 2 次<small>工具之后</small></div>
+                <div class="card blue">第 3 次<small>下一轮</small></div>
               </div>
             </div>
-            <div class="nums">
-              <div class="num in"><div><div class="k">Input</div><div class="s">送入的 Token</div><div class="track"><i></i></div></div><div class="n">36</div></div>
-              <div class="num ca"><div><div class="k">Cache</div><div class="s">前缀复用</div><div class="track"><i></i></div></div><div class="n">84</div></div>
-              <div class="num ou"><div><div class="k">Output</div><div class="s">新生成 Token</div><div class="track"><i></i></div></div><div class="n">12</div></div>
+            <div class="sub">
+              <h3>两种 Cache</h3>
+              <div class="note"><b>KV Cache · 模型</b>　留下本轮 Key / Value，只服务同一轮生成。</div>
+              <div class="rowc">
+                <div class="grid kgrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="grid vgrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="shape">K / V</div>
+              </div>
+              <div class="note"><b>Harness Cache · 外壳</b>　前缀能否复用，记在 Usage 的 Cache。</div>
+              <div class="req">
+                <div class="chip green">System</div>
+                <div class="chip green">History</div>
+                <div class="chip pale">Prompt</div>
+                <div class="chip pale">Tools</div>
+              </div>
+              <div class="note">KV Cache 不是聊天记录。Harness Cache 也不是模型里的 K / V 格子。</div>
+            </div>
+            <div class="sub">
+              <h3>Usage · Harness</h3>
+              <div class="num in"><div class="k">Input</div><div class="n">36</div><div class="s">送入的 Token</div></div>
+              <div class="num ca"><div class="k">Cache</div><div class="n">84</div><div class="s">前缀复用</div></div>
+              <div class="num ou"><div class="k">Output</div><div class="n">12</div><div class="s">新生成 Token</div></div>
+              <div class="note">Context window 管这一次装不装得下。Usage 管会话加总。示意数字不对真实账单。</div>
             </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   </div>
-  <script>
-    function box(el, root) {
-      const a = el.getBoundingClientRect();
-      const b = root.getBoundingClientRect();
-      return { l: a.left - b.left, t: a.top - b.top, r: a.right - b.left, btm: a.bottom - b.top, cx: (a.left + a.right) / 2 - b.left, cy: (a.top + a.bottom) / 2 - b.top };
-    }
-    function curve(svg, x1, y1, x2, y2) {
-      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      const mx = (x1 + x2) / 2;
-      p.setAttribute("d", `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
-      p.setAttribute("fill", "none");
-      p.setAttribute("stroke", "#8e98a3");
-      p.setAttribute("stroke-width", "1.4");
-      p.setAttribute("stroke-dasharray", "3 4");
-      svg.appendChild(p);
-    }
-    const board = document.getElementById("board");
-    const svg = document.getElementById("links");
-    const br = board.getBoundingClientRect();
-    svg.setAttribute("viewBox", `0 0 ${br.width} ${br.height}`);
-    const attn = box(document.getElementById("attn"), board);
-    const tok = box(document.getElementById("tok"), board);
-    const kv = box(document.getElementById("kv"), board);
-    const za = box(document.getElementById("za"), board);
-    const zb = box(document.getElementById("zb"), board);
-    const zc = box(document.getElementById("zc"), board);
-    const left = box(document.querySelector(".left"), board);
-    curve(svg, left.r - 2, attn.cy, za.l, za.cy);
-    curve(svg, left.r - 2, tok.cy, zb.l, zb.cy);
-    curve(svg, left.r - 2, kv.cy, zc.l, zc.cy);
-  </script>
 </body>
 </html>
