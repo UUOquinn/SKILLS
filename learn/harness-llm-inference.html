@@ -11,274 +11,466 @@
     font-family: "Yuanti SC", "Hiragino Sans GB", "PingFang SC", "Helvetica Neue", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .page { width: 1760px; padding: 16px 18px 14px; background: #fff; }
-  h1 { font-size: 32px; font-weight: 600; color: #222; }
-  .sub { margin-top: 3px; font-size: 14px; color: #5c6b78; }
-  .board { display: grid; grid-template-columns: 1.28fr 0.82fr; gap: 12px; margin-top: 10px; align-items: stretch; }
-  .overview, .zoom { border: 1.5px dashed #b0b6be; border-radius: 14px; background: #fff; }
-  .overview { padding: 10px 12px 10px; }
-  h2 { font-size: 17px; font-weight: 600; color: #3d4c59; }
-  .zoom h2 { color: #2f5f8a; }
-  .legend { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-  .legend span { border: 1px solid #5c6570; border-radius: 5px; padding: 2px 7px; font-size: 12px; font-weight: 500; }
-  .h { background: #d7e8f6; }
-  .m { background: #f4f8fc; }
-  .stack { margin-top: 6px; display: flex; flex-direction: column-reverse; }
-  .box { border: 1px solid #4a5058; border-radius: 8px; padding: 5px 8px 6px; }
-  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .box b { font-size: 15px; font-weight: 600; color: #222; }
-  .who { font-size: 12px; font-weight: 500; color: #3d6f99; }
-  .box.model .who { color: #8a4d66; }
-  .box small, .gloss { display: block; margin-top: 1px; font-size: 12px; font-weight: 400; color: #5c6b78; line-height: 1.3; }
-  .blue { background: #eef5fb; }
-  .green { background: #f1f8f0; }
-  .pink { background: #fdf3f6; }
-  .tan { background: #fbf4ea; }
-  .gray { background: #f4f5f7; }
-  .tensor { background: #f2f7fc; }
-  .arrow { height: 13px; display: flex; align-items: center; justify-content: center; }
-  .chips, .seq { display: flex; gap: 4px; margin-top: 4px; }
-  .chips i, .seq i, .ids i {
-    flex: 1; border: 1px solid #5c6570; border-radius: 4px; font-style: normal;
-    font-size: 11px; text-align: center; padding: 3px 2px; background: #fff;
+  .page { width: 1760px; padding: 18px 20px 16px; background: #fff; }
+  h1 { font-size: 32px; font-weight: 600; letter-spacing: 0.2px; }
+  .sub { margin-top: 4px; font-size: 14px; color: #5c6b78; }
+  .board {
+    display: grid;
+    grid-template-columns: 1.22fr 0.88fr;
+    gap: 14px;
+    margin-top: 12px;
+    align-items: stretch;
   }
-  .chips i.gray, .seq i.gray, .ids i { background: #d5d8de; }
-  .chips i.blue, .seq i.blue { background: #c9dff3; }
-  .chips i.tan, .seq i.tan { background: #f6d7b4; }
-  .seq i.green { background: #d4edd1; }
-  .row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
-  .grid { display: grid; border-top: 1px solid #444; border-left: 1px solid #444; }
-  .grid.five { grid-template-columns: repeat(5, 28px); grid-auto-rows: 24px; }
-  .grid.four { grid-template-columns: repeat(4, 32px); grid-auto-rows: 24px; }
-  .grid.ids { grid-template-columns: repeat(4, 40px); grid-auto-rows: 22px; }
-  .grid.vec { grid-template-columns: repeat(8, 16px); grid-auto-rows: 14px; }
-  .grid i { border-right: 1px solid #444; border-bottom: 1px solid #444; background: #d3e6f6; font-style: normal; font-size: 11px; display: flex; align-items: center; justify-content: center; }
-  .grid.tok i { background: #d5d8de; }
+  .panel {
+    border: 1.7px dashed #8aa7bd;
+    border-radius: 16px;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel.warm { border-color: #d2b48c; }
+  .panel.mint { border-color: #9cbc98; }
+  .hd {
+    background: #e2f0fd;
+    padding: 7px 12px 6px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #24557d;
+  }
+  .panel.warm .hd { background: #fff0e0; color: #6d5330; }
+  .panel.mint .hd { background: #e7f6ea; color: #2c6b45; }
+  .hd small { display: block; margin-top: 1px; font-size: 12px; font-weight: 400; color: #5c6b78; }
+  .bd { padding: 8px 10px 10px; flex: 1; display: flex; flex-direction: column; }
+  .stack { display: flex; flex-direction: column-reverse; gap: 0; }
+  .stage { display: block; }
+  .lab { display: flex; align-items: baseline; gap: 8px; margin: 0 0 3px 1px; }
+  .lab b { font-size: 14px; font-weight: 600; line-height: 1.2; }
+  .lab span { font-size: 11px; color: #5c6b78; }
+  .who { font-style: normal; font-size: 11px; font-weight: 500; color: #3d6f99; }
+  .who.m { color: #8a4d66; }
+  .up { height: 16px; display: flex; justify-content: center; align-items: center; }
+  .tokens, .row { display: flex; gap: 6px; align-items: stretch; }
+  .tok {
+    flex: 1;
+    min-height: 42px;
+    border: 1px solid #4a5058;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3px 4px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tok em { font-style: normal; font-weight: 400; font-size: 11px; color: #3d4c59; }
+  .blue { background: #c5daf0; }
+  .green { background: #c6e6c3; }
+  .gray { background: #d0d4da; }
+  .tan { background: #f2c59b; }
+  .pink { background: #f0c0d0; }
+  .pale { background: #f7f8f9; }
+  .op {
+    min-height: 36px;
+    border: 1px solid #4a5058;
+    border-radius: 8px;
+    background: #f4f6f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 8px;
+  }
+  .op.wide { width: 100%; }
+  .grids { display: flex; align-items: center; gap: 8px; }
+  .grid { display: grid; border-top: 1px solid #333; border-left: 1px solid #333; }
+  .grid i {
+    border-right: 1px solid #333;
+    border-bottom: 1px solid #333;
+    font-style: normal;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #d7e6f5;
+  }
+  .g5 { grid-template-columns: repeat(5, 32px); grid-auto-rows: 28px; }
+  .g4 { grid-template-columns: repeat(4, 40px); grid-auto-rows: 28px; }
+  .g4 i { background: #d0d4da; }
+  .ids { grid-template-columns: repeat(4, 48px); grid-auto-rows: 26px; }
+  .ids i { background: #e7eef5; font-family: "Helvetica Neue", sans-serif; }
+  .vec { grid-template-columns: repeat(8, 14px); grid-auto-rows: 12px; }
   .shape { font-family: "Helvetica Neue", sans-serif; font-size: 12px; font-style: italic; color: #3d6f99; }
-  .fat { width: 18px; height: 10px; background: #9aabba; clip-path: polygon(0 18%, 68% 18%, 68% 0, 100% 50%, 68% 100%, 68% 82%, 0 82%); }
-  .block { border: 1px solid #cbb89a; background: #fbf6f0; border-radius: 9px; padding: 6px; }
-  .block .tag { display: flex; justify-content: space-between; margin-bottom: 4px; }
-  .block .tag b { font-size: 15px; font-weight: 600; }
-  .block .tag span { font-size: 12px; color: #6d5c48; }
-  .attn { border: 1.6px dashed #e85d5d; border-radius: 7px; background: #fbe4e6; padding: 5px 6px; }
-  .attn small { color: #6a4a52; }
-  .ops { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-top: 4px; }
-  .qkv span, .op {
-    border: 1px solid #5c6570; border-radius: 4px; background: #eef0f2;
-    min-width: 24px; height: 20px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 600; font-family: "Helvetica Neue", sans-serif;
+  .arr {
+    width: 22px;
+    height: 12px;
+    flex: none;
+    background: #6d7c88;
+    clip-path: polygon(0 28%, 62% 28%, 62% 0, 100% 50%, 62% 100%, 62% 72%, 0 72%);
   }
-  .op { background: #fff; }
-  .score { display: grid; grid-template-columns: repeat(4, 12px); grid-auto-rows: 12px; border-top: 1px solid #444; border-left: 1px solid #444; }
-  .score i { border-right: 1px solid #444; border-bottom: 1px solid #444; background: #fbe8ec; display: block; }
-  .score i.hi { background: #efb8c4; }
-  .ffn { margin-top: 4px; display: grid; grid-template-columns: 1fr 22px 1fr 1.1fr; gap: 5px; align-items: center; }
-  .ffn .cell { border: 1px solid #5c6570; border-radius: 6px; text-align: center; padding: 4px; font-size: 12px; font-weight: 600; background: #f8e4ea; }
-  .ffn .cell.white { background: #fff; font-weight: 500; }
-  .ffn .cell.kv { background: #fdf4f7; font-weight: 500; }
-  .ffn small { display: block; font-weight: 400; font-size: 11px; color: #5c6b78; }
-  .plus { width: 22px; height: 22px; border: 1px solid #5c6570; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; }
-  .pair { display: grid; grid-template-columns: 1.35fr 0.75fr; gap: 6px; }
-  .bars { display: flex; align-items: flex-end; gap: 4px; height: 34px; margin-top: 4px; }
-  .bars i { flex: 1; display: block; border: 1px solid #5c6570; border-radius: 3px 3px 0 0; background: #fff; }
-  .bars i.pick { background: #d4edd1; }
-  .logits { display: flex; gap: 4px; margin-top: 4px; }
-  .logits span { flex: 1; border: 1px solid #5c6570; border-radius: 4px; background: #fff; text-align: center; font-size: 11px; padding: 2px 0; }
-  .logits b { display: block; color: #1d4f78; font-family: "Helvetica Neue", sans-serif; }
-  .loop { margin-top: 4px; border: 1px dashed #c4b08a; border-radius: 5px; padding: 2px 6px; font-size: 11px; text-align: center; background: #fff; color: #5c6b78; }
-  .acct { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 4px; }
-  .acct div { border: 1px solid #5c6570; border-radius: 5px; padding: 4px; text-align: center; }
-  .acct .in { background: #d7e8f6; }
-  .acct .cache { background: #d7efd4; }
-  .acct .out { background: #f6d5df; }
-  .acct b { display: block; font-size: 12px; font-weight: 600; }
-  .acct span { font-size: 11px; color: #5c6b78; }
-  .right { display: flex; flex-direction: column; gap: 8px; }
-  .zoom { flex: 1; padding: 8px 10px 9px; display: flex; flex-direction: column; }
-  .note { margin-top: 5px; font-size: 12px; color: #5c6b78; line-height: 1.35; }
-  .req { margin-top: 5px; border: 1px dashed #b7c0c8; border-radius: 6px; padding: 5px; background: #fbfcfd; }
-  .req b { font-size: 12px; font-weight: 600; }
-  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; flex: 1; }
-  .card { border: 1px solid #8d949c; border-radius: 7px; padding: 6px; background: #fff; }
-  .card b { display: block; font-size: 13px; font-weight: 600; }
-  .card p, .card li { font-size: 12px; color: #5c6b78; line-height: 1.35; }
-  .card ul { margin: 4px 0 0 14px; }
-  .mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 6px; }
-  .mini i { height: 14px; border: 1px solid #5c6570; display: block; }
-  .stream { display: flex; gap: 4px; margin-top: 6px; }
-  .stream i { flex: 1; border: 1px solid #5c6570; border-radius: 4px; background: #d7efd4; font-style: normal; text-align: center; padding: 5px 0; font-size: 13px; font-weight: 600; }
-  .znum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
-  .znum div { border: 1px solid #8d949c; border-radius: 6px; padding: 6px; background: #fff; }
-  .znum b { display: block; font-size: 13px; font-weight: 600; }
-  .znum .n { display: block; margin-top: 1px; font-size: 22px; font-weight: 700; font-family: "Helvetica Neue", sans-serif; line-height: 1; }
-  .znum .in { background: #f4f8fc; } .znum .in .n { color: #1d4f78; }
-  .znum .cache { background: #f4faf3; } .znum .cache .n { color: #2c6b45; }
-  .znum .out { background: #fdf6f8; } .znum .out .n { color: #8a3d5c; }
-  .lines { margin-top: 4px; font-size: 11px; line-height: 1.4; color: #5c6b78; }
-  .lines div { display: flex; justify-content: space-between; border-top: 1px dashed #e1e6ea; }
+  .block {
+    border: 1px solid #d7c3a4;
+    background: #fbf6f0;
+    border-radius: 10px;
+    padding: 6px 8px 8px;
+  }
+  .blocktop { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .blocktop b { font-size: 14px; }
+  .blocktop span { font-size: 11px; color: #6d5c48; }
+  .inner { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 8px; align-items: stretch; }
+  .attn {
+    border: 1.6px dashed #e85d5d;
+    border-radius: 8px;
+    background: #f8d0d2;
+    padding: 5px 6px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .attn b { font-size: 13px; }
+  .attn .gloss { display: block; font-size: 11px; color: #6a4a52; margin-top: 1px; }
+  .qkv { display: flex; gap: 4px; margin-top: 5px; }
+  .qkv i {
+    width: 22px; height: 22px;
+    border: 1px solid #4a5058;
+    border-radius: 4px;
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    background: #e8eaed;
+    font-family: "Helvetica Neue", sans-serif;
+  }
+  .qkv i.q { background: #c5daf0; }
+  .ops { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; }
+  .score { grid-template-columns: repeat(6, 14px); grid-auto-rows: 14px; }
+  .qkv { justify-content: flex-start; }
+  .qkv i { width: 26px; height: 26px; }
+  .miniop {
+    border: 1px solid #4a5058;
+    border-radius: 4px;
+    background: #fff;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-family: "Helvetica Neue", sans-serif;
+  }
+  .score { display: grid; border-top: 1px solid #333; border-left: 1px solid #333; }
+  .score i { border-right: 1px solid #333; border-bottom: 1px solid #333; background: #fbe8ec; display: block; }
+  .score i.hi { background: #efb0bc; }
+  .side { display: flex; flex-direction: column; gap: 5px; }
+  .ffn, .res, .kv {
+    border: 1px solid #4a5058;
+    border-radius: 7px;
+    padding: 5px 6px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .ffn { background: #f6d5df; }
+  .res { background: #fff; }
+  .kv { background: #fdf4f7; }
+  .ffn small, .res small, .kv small { display: block; font-weight: 400; font-size: 11px; color: #5c6b78; }
+  .plusline { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .plus {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 1px solid #4a5058; background: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 600;
+  }
+  .split { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 8px; }
+  .cands { display: flex; align-items: flex-end; gap: 5px; height: 58px; }
+  .cand { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
+  .cand i { display: block; width: 100%; border: 1px solid #4a5058; border-radius: 3px 3px 0 0; background: #fff; }
+  .cand.pick i { background: #c6e6c3; }
+  .cand b { font-size: 11px; font-family: "Helvetica Neue", sans-serif; color: #1d4f78; }
+  .cand span { font-size: 11px; }
+  .loop {
+    margin-top: 4px;
+    border: 1px dashed #c4b08a;
+    border-radius: 6px;
+    padding: 2px 6px;
+    text-align: center;
+    font-size: 11px;
+    color: #5c6b78;
+    background: #fff;
+  }
+  .branch { display: flex; flex-direction: column; gap: 4px; }
+  .dash {
+    border: 1px dashed #8a6a3a;
+    border-radius: 7px;
+    background: #fffaf3;
+    padding: 5px 6px;
+    font-size: 11px;
+    color: #5c6b78;
+    text-align: center;
+  }
+  .right { display: flex; flex-direction: column; gap: 10px; justify-content: flex-start; }
+  .board { align-items: stretch; }
+  .right { min-height: 100%; }
+  .zoom { flex: 1; }
+  .attnrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+  .kg { grid-template-columns: repeat(8, 16px); grid-auto-rows: 16px; }
+  .zoom { flex: none; }
+  .flow3 { display: flex; flex-direction: column; gap: 6px; }
+  .reqline { display: grid; grid-template-columns: 92px 1fr 54px; gap: 6px; align-items: center; }
+  .reqline b { font-size: 12px; font-weight: 600; }
+  .end {
+    border: 1px solid #4a5058;
+    border-radius: 7px;
+    background: #f4f6f8;
+    text-align: center;
+    font-size: 11px;
+    padding: 8px 2px;
+  }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .zone {
+    border: 1px solid #c5ced6;
+    border-radius: 8px;
+    padding: 6px;
+    background: #fff;
+  }
+  .zone b { display: block; font-size: 13px; }
+  .zone span { display: block; margin-top: 1px; font-size: 11px; color: #5c6b78; }
+  .kvgrid { display: flex; gap: 8px; margin-top: 6px; align-items: flex-end; }
+  .kg { display: grid; grid-template-columns: repeat(6, 18px); grid-auto-rows: 16px; border-top: 1px solid #333; border-left: 1px solid #333; }
+  .kg i { border-right: 1px solid #333; border-bottom: 1px solid #333; background: #f6d5df; display: block; }
+  .kg.v i { background: #f3e4ea; }
+  .barsm { display: flex; gap: 3px; margin-top: 8px; }
+  .barsm i { flex: 1; height: 16px; border: 1px solid #4a5058; display: block; background: #c6e6c3; }
+  .barsm i.off { background: #f4faf3; }
+  .stream { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+  .stream .tok { min-height: 34px; font-size: 13px; }
+  .meter { display: grid; grid-template-columns: 64px 1fr 36px; gap: 6px; align-items: center; margin-top: 5px; }
+  .meter b { font-size: 12px; }
+  .meter .n { font-family: "Helvetica Neue", sans-serif; font-size: 20px; font-weight: 700; text-align: right; }
+  .track { height: 14px; border: 1px solid #c5ced6; border-radius: 7px; background: #f7f8f9; overflow: hidden; }
+  .track i { display: block; height: 100%; }
+  .in .n { color: #1d4f78; } .in .track i { background: #c5daf0; width: 36%; }
+  .cache .n { color: #2c6b45; } .cache .track i { background: #c6e6c3; width: 84%; }
+  .out .n { color: #8a3d5c; } .out .track i { background: #f0c0d0; width: 18%; }
+  .note { margin-top: 6px; font-size: 11px; color: #5c6b78; line-height: 1.35; }
+  .win { margin-top: 8px; }
+  .win .track { height: 16px; }
+  .win .track i { width: 72%; background: #d0d4da; }
+  .pairlab { display: flex; justify-content: space-between; font-size: 11px; color: #5c6b78; margin-top: 2px; }
 </style>
 </head>
 <body>
   <div class="page">
     <h1>Harness 与模型：一轮从输入到输出</h1>
-    <p class="sub">左边从下往上看。每块标了 Harness 或模型，并写出内部字段。右边放大无状态、两种 Cache、Stream 与 Usage。示意数字只用来看结构。</p>
+    <p class="sub">左边从下往上。右边三块放大：无状态、两种 Cache、Stream 与 Usage。示意数字只用来看结构。</p>
     <div class="board">
-      <section class="overview">
-        <h2>总览</h2>
-        <div class="legend">
-          <span class="h">Harness · 收消息、拼 Context、发请求、跑工具、写回、渲染、记账</span>
-          <span class="m">模型 · Tokenizer 到采样出 Token</span>
-          <span style="background:#f6d7b4">Tools / Tool Call</span>
-          <span style="background:#d4edd1">Response / Cache</span>
-        </div>
-        <div class="stack">
-          <div class="box blue">
-            <div class="top"><b>Receive</b><span class="who">Harness</span></div>
-            <small>收下用户这一句。模型此时还没开始算。</small>
-            <div class="chips"><i class="blue">Prompt · 先看懂一轮</i></div>
-          </div>
-          <div class="arrow"><svg width="14" height="13" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
-          <div class="box gray">
-            <div class="top"><b>Assemble Context</b><span class="who">Harness</span></div>
-            <small>拼 System / History / Prompt / Tools。长度受 Context window 预算限制。</small>
-            <div class="chips"><i class="gray">System · 你是助手</i><i class="gray">History · 上一轮</i><i class="blue">Prompt · 先看懂一轮</i><i class="tan">Tools · search / read</i></div>
-          </div>
-          <div class="arrow"><svg width="14" height="13" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
-          <div class="box blue">
-            <div class="top"><b>HTTP Request</b><span class="who">Harness</span></div>
-            <small>把这一次 Context 发给模型接口。失败、超时由 Harness 重试。</small>
-          </div>
-          <div class="arrow"><svg width="14" height="13" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
-          <div class="box tensor model">
-            <div class="top"><b>Tokenizer</b><span class="who">模型</span></div>
-            <small>分词：文字切成 Token，并得到词表编号。后面长度按 Token 计。</small>
-            <div class="row">
-              <div class="grid five"><i>先</i><i>看</i><i>懂</i><i>一</i><i>轮</i></div>
-              <div class="fat"></div>
-              <div class="grid four tok"><i>先</i><i>看</i><i>懂</i><i>一轮</i></div>
-              <div class="fat"></div>
-              <div class="grid ids"><i>1182</i><i>904</i><i>331</i><i>2760</i></div>
-              <div class="shape">字 5 → T 4 → ID 示意</div>
+      <section class="panel">
+        <div class="hd">总览<small>模块名是专业词，下面一行是中文短注。每块旁标注 Harness 或模型。</small></div>
+        <div class="bd">
+          <div class="stack">
+            <div class="stage">
+              <div class="lab"><b>Receive</b><i class="who">Harness</i><span>收下用户这一句</span></div>
+              <div class="tokens"><div class="tok blue">Prompt<em>先看懂一轮</em></div></div>
             </div>
-          </div>
-          <div class="arrow"><svg width="14" height="13" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
-          <div class="box tensor model">
-            <div class="top"><b>Embedding</b><span class="who">模型</span></div>
-            <small>每个 Token ID 查出一列长度 d 的数字。形状从 T 变成 T × d。</small>
-            <div class="row">
-              <div class="seq" style="flex:1"><i class="gray">先 · 1182</i><i class="gray">看 · 904</i><i class="gray">懂 · 331</i><i class="gray">一轮 · 2760</i></div>
-              <div class="fat"></div>
-              <div class="grid vec"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              <div class="shape">T × d</div>
-            </div>
-          </div>
-          <div class="arrow"><svg width="14" height="13" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
-          <div class="block model">
-            <div class="tag"><b>Transformer Block × L</b><span class="who">模型 · 同一套计算重复 L 层</span></div>
-            <div class="attn">
-              <div class="top"><b>Attention</b><span class="who">模型</span></div>
-              <small>Q 提问，K 索引，V 取值。Softmax 把分数变成权重。</small>
-              <div class="ops">
-                <span class="qkv"><span>Q</span><span>K</span><span>V</span></span>
-                <span class="op">QKᵀ</span>
-                <span class="score"><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i></span>
-                <span class="op">Softmax</span>
-                <span class="op">· V</span>
+            <div class="up"><svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 15 V4" stroke="#222" stroke-width="1.4"/><path d="M2 6 L6 1.5 L10 6" fill="#222"/></svg></div>
+            <div class="stage">
+              <div class="lab"><b>Assemble Context</b><i class="who">Harness</i><span>拼进 Context window</span></div>
+              <div class="tokens">
+                <div class="tok gray">System<em>系统提示</em></div>
+                <div class="tok gray">History<em>上一轮</em></div>
+                <div class="tok blue">Prompt<em>先看懂一轮</em></div>
+                <div class="tok tan">Tools<em>search / read</em></div>
               </div>
             </div>
-            <div class="ffn">
-              <div class="cell">FFN / MLP<small>逐 Token 再变换</small></div>
-              <div class="plus">+</div>
-              <div class="cell white">Residual<small>加回进入前的表示</small></div>
-              <div class="cell kv">KV Cache<small>留下 K / V，供下一个 Token 复用</small></div>
+            <div class="up"><svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 15 V4" stroke="#222" stroke-width="1.4"/><path d="M2 6 L6 1.5 L10 6" fill="#222"/></svg></div>
+            <div class="stage">
+              <div class="lab"><b>HTTP Request</b><i class="who">Harness</i><span>发给模型接口</span></div>
+              <div class="op wide">Context → Model API</div>
             </div>
-          </div>
-          <div class="arrow"><svg width="14" height="13" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
-          <div class="pair">
-            <div class="box pink model">
-              <div class="top"><b>Logits → Softmax → Next Token</b><span class="who">模型</span></div>
-              <small>先出分数，再变成概率，采样出下一个 Token。</small>
-              <div class="logits"><span>的<b>1.2</b></span><span>了<b>2.1</b></span><span>完<b>4.8</b></span><span>吗<b>0.9</b></span><span>吧<b>1.7</b></span></div>
-              <div class="bars"><i style="height:10px"></i><i style="height:16px"></i><i class="pick" style="height:30px"></i><i style="height:8px"></i><i style="height:13px"></i></div>
-              <div class="loop">选出后接回序列，再算下一个，直到 Stop。这是逐 Token 生成。</div>
+            <div class="up"><svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 15 V4" stroke="#222" stroke-width="1.4"/><path d="M2 6 L6 1.5 L10 6" fill="#222"/></svg></div>
+            <div class="stage">
+              <div class="lab"><b>Tokenizer</b><i class="who m">模型</i><span>文字切成 Token</span></div>
+              <div class="grids">
+                <div class="grid g5"><i>先</i><i>看</i><i>懂</i><i>一</i><i>轮</i></div>
+                <div class="arr"></div>
+                <div class="grid g4"><i>先</i><i>看</i><i>懂</i><i>一轮</i></div>
+                <div class="arr"></div>
+                <div class="grid ids"><i>1182</i><i>904</i><i>331</i><i>2760</i></div>
+                <div class="shape">T = 4</div>
+              </div>
             </div>
-            <div class="box tan model">
-              <div class="top"><b>Tool Call</b><span class="who">模型</span></div>
-              <small>模型只提出调用哪个工具。需要工具时走这里，不直接当最终回答。</small>
-              <div class="chips"><i class="tan">name · read</i><i class="tan">args · 说明文件</i></div>
-              <div class="loop">结果不在这里产生。执行交给 Harness。</div>
+            <div class="up"><svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 15 V4" stroke="#222" stroke-width="1.4"/><path d="M2 6 L6 1.5 L10 6" fill="#222"/></svg></div>
+            <div class="stage">
+              <div class="lab"><b>Embedding</b><i class="who m">模型</i><span>ID 查成向量</span></div>
+              <div class="grids">
+                <div class="tokens" style="flex:1">
+                  <div class="tok gray">先<em>1182</em></div>
+                  <div class="tok gray">看<em>904</em></div>
+                  <div class="tok gray">懂<em>331</em></div>
+                  <div class="tok gray">一轮<em>2760</em></div>
+                </div>
+                <div class="arr"></div>
+                <div class="grid vec"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="shape">T × d</div>
+              </div>
             </div>
-          </div>
-          <div class="arrow"><svg width="14" height="13" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
-          <div class="box tan">
-            <div class="top"><b>Run Tool</b><span class="who">Harness</span></div>
-            <small>Harness 真正执行 search / read。模型自己不跑工具。</small>
-          </div>
-          <div class="arrow"><svg width="14" height="13" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
-          <div class="box gray">
-            <div class="top"><b>Write Back + HTTP Request</b><span class="who">Harness</span></div>
-            <small>工具结果写回 Context。History 也要重发，然后再请求模型。</small>
-            <div class="seq"><i class="gray">System</i><i class="gray">History</i><i class="blue">Prompt</i><i class="tan">Tool result</i></div>
-          </div>
-          <div class="arrow"><svg width="14" height="13" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
-          <div class="box green model">
-            <div class="top"><b>Response Tokens</b><span class="who">模型</span></div>
-            <small>根据新 Context 继续逐 Token 生成。Detokenize 把 Token 还原成文字片段。</small>
-            <div class="seq"><i class="gray">先</i><i class="gray">看</i><i class="gray">懂</i><i class="gray">一轮</i><i class="green">完</i></div>
-          </div>
-          <div class="arrow"><svg width="14" height="13" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
-          <div class="box gray">
-            <div class="top"><b>Stream + History + Usage</b><span class="who">Harness</span></div>
-            <small>边收边渲染，把回答写回 History，并记下三笔账。</small>
-            <div class="acct">
-              <div class="in"><b>Input</b><span>送入的 Token</span></div>
-              <div class="cache"><b>Cache</b><span>前缀复用</span></div>
-              <div class="out"><b>Output</b><span>新生成的 Token</span></div>
+            <div class="up"><svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 15 V4" stroke="#222" stroke-width="1.4"/><path d="M2 6 L6 1.5 L10 6" fill="#222"/></svg></div>
+            <div class="stage">
+              <div class="lab"><b>Transformer</b><i class="who m">模型</i><span>同一套计算 × L</span></div>
+              <div class="block">
+                <div class="blocktop"><b>Block × L</b><span>Attention → FFN → Residual</span></div>
+                <div class="inner">
+                  <div class="attn">
+                    <div class="blocktop"><b>Attention</b><span class="shape">softmax(QKᵀ / √d) V</span></div>
+                    <span class="gloss">Q 提问，K 索引，V 取值。Softmax 把分数变成权重。</span>
+                    <div class="attnrow">
+                      <div class="qkv"><i class="q">Q</i><i>K</i><i>V</i></div>
+                      <div class="arr"></div>
+                      <span class="miniop">QKᵀ</span>
+                      <div class="score"><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i></i><i></i><i class="hi"></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i class="hi"></i><i></i></div>
+                      <div class="arr"></div>
+                      <span class="miniop">Softmax</span>
+                      <span class="miniop">· V</span>
+                    </div>
+                  </div>
+                  <div class="side">
+                    <div class="ffn">FFN / MLP<small>逐 Token 变换</small></div>
+                    <div class="plusline"><div class="plus">+</div><div class="res" style="flex:1">Residual<small>加回原表示</small></div></div>
+                    <div class="kv">KV Cache<small>留下 K / V</small></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="up"><svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 15 V4" stroke="#222" stroke-width="1.4"/><path d="M2 6 L6 1.5 L10 6" fill="#222"/></svg></div>
+            <div class="stage">
+              <div class="lab"><b>Next Token</b><i class="who m">模型</i><span>采样，或提出 Tool Call</span></div>
+              <div class="split">
+                <div>
+                  <div class="cands">
+                    <div class="cand"><b>1.2</b><i style="height:14px"></i><span>的</span></div>
+                    <div class="cand"><b>2.1</b><i style="height:22px"></i><span>了</span></div>
+                    <div class="cand pick"><b>4.8</b><i style="height:40px"></i><span>完</span></div>
+                    <div class="cand"><b>0.9</b><i style="height:12px"></i><span>吗</span></div>
+                    <div class="cand"><b>1.7</b><i style="height:18px"></i><span>吧</span></div>
+                  </div>
+                  <div class="loop">Logits → Softmax → 选出 Token，再算下一个</div>
+                </div>
+                <div class="branch">
+                  <div class="tok tan">Tool Call<em>name · read</em></div>
+                  <div class="dash">需要工具时走这里，不直接当最终回答</div>
+                </div>
+              </div>
+            </div>
+            <div class="up"><svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 15 V4" stroke="#222" stroke-width="1.4"/><path d="M2 6 L6 1.5 L10 6" fill="#222"/></svg></div>
+            <div class="stage">
+              <div class="lab"><b>Run Tool</b><i class="who">Harness</i><span>真正执行工具</span></div>
+              <div class="tokens">
+                <div class="tok tan">search / read<em>Harness 执行</em></div>
+                <div class="dash" style="flex:1.4">结果写回 Context，History 重发，再请求模型</div>
+              </div>
+            </div>
+            <div class="up"><svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 15 V4" stroke="#222" stroke-width="1.4"/><path d="M2 6 L6 1.5 L10 6" fill="#222"/></svg></div>
+            <div class="stage">
+              <div class="lab"><b>Write Back</b><i class="who">Harness</i><span>工具结果进入 Context</span></div>
+              <div class="tokens">
+                <div class="tok gray">System</div>
+                <div class="tok gray">History</div>
+                <div class="tok blue">Prompt</div>
+                <div class="tok tan">Tool result</div>
+              </div>
+            </div>
+            <div class="up"><svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 15 V4" stroke="#222" stroke-width="1.4"/><path d="M2 6 L6 1.5 L10 6" fill="#222"/></svg></div>
+            <div class="stage">
+              <div class="lab"><b>Response</b><i class="who m">模型</i><span>Detokenize 还原文字</span></div>
+              <div class="tokens">
+                <div class="tok gray">先</div>
+                <div class="tok gray">看</div>
+                <div class="tok gray">懂</div>
+                <div class="tok gray">一轮</div>
+                <div class="tok green">完</div>
+              </div>
+            </div>
+            <div class="up"><svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 15 V4" stroke="#222" stroke-width="1.4"/><path d="M2 6 L6 1.5 L10 6" fill="#222"/></svg></div>
+            <div class="stage">
+              <div class="lab"><b>Stream + Usage</b><i class="who">Harness</i><span>渲染、写回、记账</span></div>
+              <div class="tokens">
+                <div class="tok blue">Input<em>送入的 Token</em></div>
+                <div class="tok green">Cache<em>前缀复用</em></div>
+                <div class="tok pink">Output<em>新生成 Token</em></div>
+              </div>
             </div>
           </div>
         </div>
       </section>
       <div class="right">
-        <section class="zoom">
-          <h2>Stateless · 模型无状态</h2>
-          <div class="req"><b>第 1 次请求 · Harness 重发</b><div class="chips"><i class="gray">System</i><i class="gray">History</i><i class="blue">Prompt</i><i class="tan">Tools</i></div></div>
-          <div class="req"><b>第 2 次请求 · 工具结果之后</b><div class="chips"><i class="gray">System</i><i class="gray">History</i><i class="blue">Prompt</i><i class="tan">Tool result</i></div></div>
-          <div class="req"><b>第 3 次请求 · 下一轮用户再问</b><div class="chips"><i class="gray">System</i><i class="gray">History + 上一答</i><i class="blue">新 Prompt</i><i class="tan">Tools</i></div></div>
-          <div class="twocol">
-            <div class="card" style="background:#f4f8fc"><b>Harness 记得</b><p>History、工具结果、上一句回答都存在外壳里。</p><ul style="margin:6px 0 0 14px;font-size:12px;line-height:1.4"><li>保存会话</li><li>决定带上哪些历史</li><li>每次请求重新发送</li></ul></div>
-            <div class="card" style="background:#fdf6f8"><b>模型不记得</b><p>一次请求结束，模型不保留对话。</p><ul style="margin:6px 0 0 14px;font-size:12px;line-height:1.4"><li>不存 History</li><li>只看见本次 Context</li><li>没重发就等于没发生</li></ul></div>
-          </div>
-          <p class="note">「它还记得上一句」不是模型自己存着，是 Harness 每次把 History 重发。</p>
-        </section>
-        <section class="zoom">
-          <h2>两种 Cache</h2>
-          <div class="twocol">
-            <div class="card" style="background:#fdf6f8">
-              <b>KV Cache · 模型</b>
-              <p>计算时留下的 Key / Value。</p>
-              <div class="mini"><i style="background:#f6d5df"></i><i style="background:#f6d5df"></i><i style="background:#f6d5df"></i><i style="background:#fff"></i><i style="background:#f6d5df"></i><i style="background:#f6d5df"></i><i style="background:#fff"></i><i style="background:#fff"></i></div>
-              <ul><li>用在同一轮逐 Token 生成</li><li>下一个 Token 复用前缀</li><li>请求结束后通常丢掉</li><li>不是 History，也不是聊天记录</li></ul>
+        <section class="panel zoom">
+          <div class="hd">(a) Stateless · 模型无状态<small>每次请求都由 Harness 重发 History。模型不保存上一轮。</small></div>
+          <div class="bd">
+            <div class="flow3">
+              <div class="reqline"><b>第 1 次</b><div class="tokens"><div class="tok gray">System</div><div class="tok gray">History</div><div class="tok blue">Prompt</div><div class="tok tan">Tools</div></div><div class="end">模型</div></div>
+              <div class="reqline"><b>第 2 次</b><div class="tokens"><div class="tok gray">System</div><div class="tok gray">History</div><div class="tok blue">Prompt</div><div class="tok tan">Tool result</div></div><div class="end">模型</div></div>
+              <div class="reqline"><b>第 3 次</b><div class="tokens"><div class="tok gray">System</div><div class="tok gray">History + 答</div><div class="tok blue">新 Prompt</div><div class="tok tan">Tools</div></div><div class="end">模型</div></div>
             </div>
-            <div class="card" style="background:#f4faf3">
-              <b>Harness Cache · 外壳</b>
-              <p>提示词前缀的复用记账。</p>
-              <div class="mini"><i style="background:#d4edd1"></i><i style="background:#d4edd1"></i><i style="background:#d4edd1"></i><i style="background:#d4edd1"></i><i style="background:#d4edd1"></i><i style="background:#f4faf3"></i><i style="background:#f4faf3"></i><i style="background:#f4faf3"></i></div>
-              <ul><li>记在 Usage 的 Cache</li><li>常见于重复的 System / History</li><li>由 Harness 或服务商记账</li><li>不是 KV 格子本身</li></ul>
+            <div class="twocol" style="margin-top:8px">
+              <div class="zone" style="background:#f4f8fc"><b>Harness 记得</b><span>History、工具结果、上一句回答存在外壳里，下次重发。</span><div class="tokens" style="margin-top:6px"><div class="tok gray">History</div><div class="tok tan">Tool result</div></div></div>
+              <div class="zone" style="background:#fdf6f8"><b>模型不记得</b><span>一次请求结束就清空。没重发，就等于没发生。</span><div class="tokens" style="margin-top:6px"><div class="tok pale">请求结束</div><div class="tok pale">状态清空</div></div></div>
+            </div>
+            <div class="dash" style="margin-top:8px">Harness 重发 History → 下一次请求。模型侧不保留上一轮。</div>
+          </div>
+        </section>
+        <section class="panel warm zoom">
+          <div class="hd">(b) 两种 Cache<small>KV Cache 在模型计算里。Harness Cache 在前缀复用记账里。</small></div>
+          <div class="bd">
+            <div class="twocol">
+              <div class="zone">
+                <b>KV Cache · 模型</b>
+                <span>同一轮逐 Token 生成时复用</span>
+                <div class="kvgrid">
+                  <div><div class="shape">K</div><div class="kg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div><div class="shape">V</div><div class="kg v"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="shape">T × d</div>
+                </div>
+                <p class="note">请求结束后通常丢掉。不是聊天记录。</p>
+              </div>
+              <div class="zone">
+                <b>Harness Cache · 外壳</b>
+                <span>重复的 System / History 前缀</span>
+                <div class="tokens" style="margin-top:8px">
+                  <div class="tok green">System</div>
+                  <div class="tok green">History</div>
+                  <div class="tok pale">Prompt</div>
+                  <div class="tok pale">Tools</div>
+                </div>
+                <div class="barsm"><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i></div>
+                <div class="pairlab"><span>命中前缀</span><span>未命中重算</span></div>
+                <p class="note">记在 Usage 的 Cache。不是 KV 格子本身。</p>
+              </div>
             </div>
           </div>
-          <div class="req"><b>怎么分开看</b><div class="chips"><i class="gray">同一轮下一个 Token · KV Cache</i><i class="green">跨请求前缀复用 · Harness Cache</i><i class="blue">上一轮对话 · History 重发</i></div></div>
-          <p class="note">两者都和复用以前的计算有关，但不是同一个东西。History 重发是第三件事，不属于这两种 Cache。</p>
         </section>
-        <section class="zoom">
-          <h2>Stream + Usage</h2>
-          <div class="stream"><i>先</i><i>看</i><i>懂</i><i>一轮</i><i>完</i></div>
-          <p class="note">模型逐个吐出 Token。Harness 收到一段就渲染一段。显示不是模型在做。</p>
-          <div class="znum">
-            <div class="in"><b>Input</b><span class="n">36</span><div class="lines"><div><span>System</span><b>8</b></div><div><span>History</span><b>12</b></div><div><span>Prompt</span><b>6</b></div><div><span>Tools</span><b>10</b></div></div></div>
-            <div class="cache"><b>Cache</b><span class="n">84</span><div class="lines"><div><span>命中前缀</span><b>84</b></div><div><span>复用</span><b>已算结果</b></div><div><span>未命中</span><b>重算</b></div></div></div>
-            <div class="out"><b>Output</b><span class="n">12</span><div class="lines"><div><span>新生成</span><b>12</b></div><div><span>逐个接上</span><b>Token</b></div><div><span>遇 Stop</span><b>结束</b></div></div></div>
+        <section class="panel mint zoom">
+          <div class="hd">(c) Stream + Usage<small>模型逐个吐 Token。Harness 收到一段就渲染一段。</small></div>
+          <div class="bd">
+            <div class="stream">
+              <div class="tok green">先</div><div class="arr"></div>
+              <div class="tok green">看</div><div class="arr"></div>
+              <div class="tok green">懂</div><div class="arr"></div>
+              <div class="tok green">一轮</div><div class="arr"></div>
+              <div class="tok green">完</div>
+            </div>
+            <div class="meter in"><b>Input</b><div class="track"><i></i></div><div class="n">36</div></div>
+            <div class="meter cache"><b>Cache</b><div class="track"><i></i></div><div class="n">84</div></div>
+            <div class="meter out"><b>Output</b><div class="track"><i></i></div><div class="n">12</div></div>
+            <div class="tokens" style="margin-top:8px">
+              <div class="tok gray">System<em>8</em></div>
+              <div class="tok gray">History<em>12</em></div>
+              <div class="tok blue">Prompt<em>6</em></div>
+              <div class="tok tan">Tools<em>10</em></div>
+            </div>
+            <div class="win">
+              <div class="pairlab"><span>Context window · 这一次组装预算</span><span>本轮长度</span></div>
+              <div class="track"><i></i></div>
+            </div>
+            <p class="note">Usage 是会话加总。Context window 是 Harness 这一次能放进 Context 的长度。两本账分开看。</p>
           </div>
-          <p class="note">数字为示意。Context window 是 Harness 组装这一次 Context 的预算。Usage 是会话加总。两本账分开看。</p>
         </section>
       </div>
     </div>

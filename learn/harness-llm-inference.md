@@ -1,6 +1,6 @@
 # Harness 与模型：一轮从输入到输出
 
-对着这张图学。左边从下往上，每一步都标了是 Harness 还是模型，并写出这一步的内部字段。右边三块是放大。示意数字只用来看结构。
+对着这张图学。左边是总览，从下往上；每块标了 Harness 或模型。右边三块放大：无状态、两种 Cache、Stream 与 Usage。示意数字只用来看结构。
 
 ![Harness 与模型：一轮从输入到输出](harness-llm-inference.png)
 
@@ -8,9 +8,10 @@
 
 ## 怎么看
 
-1. 先看颜色和标签。大块只铺很浅的底色，角色色落在小格上：蓝是 Harness、Prompt、Tokenizer、Embedding。粉是 Attention、FFN、Next Token。tan 是 Tools 和 Tool Call。绿是 Response 和 Cache。
-2. 再从下往上走完左边。每停一块，先看右上角是 Harness 还是模型。
-3. 最后看右边：无状态、两种 Cache、Stream + Usage。
+1. 先看面板。左总览、右三块放大，都是虚线圆角框，标题在浅色条上。
+2. 再看颜色。蓝是 Prompt 和输入，灰是 System / History，tan 是 Tools 和 Tool Call，粉是 Attention 和 Output，绿是 Response 和 Cache。
+3. 从下往上走完左边。每停一块，先看模块名旁边是 Harness 还是模型。
+4. 最后看右边：(a) 无状态，(b) 两种 Cache，(c) Stream + Usage。
 
 ## 边界
 
