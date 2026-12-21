@@ -1,413 +1,444 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<title>Harness 与模型：一轮从输入到输出</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: #fff; }
-  body {
-    color: #24303a;
-    font-family: "Yuanti SC", "Hiragino Sans GB", "PingFang SC", "Helvetica Neue", sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  .page { width: 1720px; padding: 18px 18px 16px; background: #fff; }
-  h1 { font-size: 28px; font-weight: 650; margin-bottom: 12px; }
-  .board {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto;
-    gap: 14px;
-  }
-  .panel {
-    border: 2px dashed #8b97a3;
-    border-radius: 18px;
-    background: #fff;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    min-height: 560px;
-  }
-  .panel.a { border-color: #8aa0b8; }
-  .panel.b { border-color: #c4a57a; }
-  .panel.c { grid-column: 1 / -1; border-color: #8aaf8e; min-height: 0; }
-  .panel h2 {
-    font-size: 20px;
-    font-weight: 650;
-    padding: 9px 16px 8px;
-    border-bottom: 1.5px dashed #c5ced6;
-  }
-  .panel.a h2 { background: #e5f1fb; color: #1f4e79; }
-  .panel.b h2 { background: #fbf3d8; color: #7a5420; }
-  .panel.c h2 { background: #e7f5e8; color: #1f6a3a; }
-  .body { padding: 12px 14px 14px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
-  .panel.a .body { justify-content: space-between; }
-  .panel.a .lane { flex: 1; }
-  .panel.a .box { justify-content: center; }
-  .lane { display: flex; align-items: stretch; gap: 8px; }
-  .box {
-    border: 1.4px solid #3a4650;
-    border-radius: 10px;
-    background: #f7f8f9;
-    padding: 8px 8px 7px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-  }
-  .box.grow { flex: 1; }
-  .box h3 { font-size: 14px; font-weight: 650; }
-  .box h3 small { font-weight: 500; color: #5c6b78; margin-left: 4px; }
-  .box.blue { background: #e7f1fa; }
-  .box.gray { background: #eef0f3; }
-  .box.tan { background: #fbf1e4; }
-  .box.green { background: #eaf6ea; }
-  .box.pink { background: #fbeaef; }
-  .arrow {
-    align-self: center;
-    width: 22px; height: 12px; flex: none;
-    background: #4d5b66;
-    clip-path: polygon(0 28%, 62% 28%, 62% 0, 100% 50%, 62% 100%, 62% 72%, 0 72%);
-  }
-  .down {
-    align-self: center;
-    width: 12px; height: 16px;
-  }
-  .cards { display: flex; gap: 6px; }
-  .card {
-    flex: 1;
-    min-height: 52px;
-    border: 1.2px solid #2c333a;
-    border-radius: 8px;
-    padding: 5px 4px;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 650;
-    line-height: 1.2;
-  }
-  .card small { display: block; font-weight: 450; font-size: 11px; color: #333; margin-top: 2px; }
-  .blue { background: #c5daf0; }
-  .green { background: #c6e6c3; }
-  .gray { background: #d0d4da; }
-  .tan { background: #f2c59b; }
-  .pink { background: #f0c0d0; }
-  .pale { background: #f4f5f6; }
-  .note { font-size: 12px; color: #5c6b78; line-height: 1.35; }
-  .cells, .ids { display: flex; }
-  .cells i, .ids i, .grid i {
-    font-style: normal;
-    display: flex; align-items: center; justify-content: center;
-    border: 1px solid #2c333a;
-    margin-left: -1px;
-    background: #fff;
-    font-size: 13px;
-  }
-  .cells i { width: 42px; height: 30px; }
-  .cells.tok i { width: 50px; background: #d0d4da; }
-  .cells.out i { width: 50px; height: 30px; background: #d0d4da; }
-  .cells.out i.pick { background: #c6e6c3; }
-  .ids i { width: 52px; height: 26px; background: #eef2f5; font-family: "Helvetica Neue", sans-serif; }
-  .rowc { display: flex; align-items: center; gap: 8px; }
-  .grid { display: grid; border-top: 1px solid #2c333a; border-left: 1px solid #2c333a; }
-  .grid i { margin: 0; border: 0; border-right: 1px solid #2c333a; border-bottom: 1px solid #2c333a; }
-  .emb { grid-template-columns: repeat(8, 18px); grid-auto-rows: 16px; }
-  .emb i { background: #d5e6f6; }
-  .emb i.hi { background: #8fb4dc; }
-  .shape { font-family: "Helvetica Neue", sans-serif; font-style: italic; font-size: 13px; }
-  .block {
-    background: #fbf6f0;
-    border: 1.4px solid #e0ccb6;
-    border-radius: 12px;
-    padding: 8px 10px 10px;
-  }
-  .block .tag { display: flex; justify-content: space-between; font-size: 14px; font-weight: 650; margin-bottom: 8px; }
-  .binner { display: grid; grid-template-columns: 118px 1fr; gap: 8px; align-items: center; }
-  .kv { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .kgrid { grid-template-columns: repeat(6, 14px); grid-auto-rows: 12px; }
-  .kgrid i { background: #f6d5df; }
-  .vgrid { grid-template-columns: repeat(6, 14px); grid-auto-rows: 12px; }
-  .vgrid i { background: #f3e4ea; }
-  .core { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .attn {
-    width: 100%;
-    border: 1.8px dashed #e85d5d;
-    border-radius: 8px;
-    background: #f8d5db;
-    padding: 7px 8px 8px;
-    text-align: center;
-    font-size: 14px;
-    font-weight: 650;
-  }
-  .qkv { display: flex; gap: 6px; justify-content: center; margin-top: 5px; }
-  .qkv i {
-    width: 28px; height: 26px;
-    border: 1.2px solid #2c333a; border-radius: 4px;
-    background: #e8eaed;
-    display: flex; align-items: center; justify-content: center;
-    font-style: normal; font-size: 13px; font-weight: 650;
-    font-family: "Helvetica Neue", sans-serif;
-  }
-  .qkv i.q { background: #c5daf0; }
-  .ffn, .res {
-    width: 280px;
-    min-height: 32px;
-    border: 1.3px solid #2c333a;
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 650;
-  }
-  .ffn { background: #f0c0d0; }
-  .res { background: #f4f5f6; }
-  .resrow { display: flex; align-items: center; gap: 8px; width: 100%; }
-  .plus {
-    width: 28px; height: 28px; flex: none;
-    border: 1.3px solid #2c333a; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: #fff; font-size: 16px;
-  }
-  .inject {
-    width: 36px; height: 18px;
-    background: linear-gradient(90deg, rgba(150,170,190,.15), rgba(110,140,170,.65));
-    clip-path: polygon(0 26%, 68% 26%, 68% 0, 100% 50%, 68% 100%, 68% 74%, 0 74%);
-  }
-  .kvline { display: flex; align-items: center; gap: 4px; }
-  .kvstack { display: flex; flex-direction: column; gap: 3px; }
-  .logits { display: flex; align-items: flex-end; gap: 10px; height: 84px; }
-  .colb { width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
-  .colb i { display: block; width: 28px; border: 1.2px solid #2c333a; background: #fff; border-radius: 3px 3px 0 0; }
-  .colb.pick i { background: #c6e6c3; }
-  .colb b { font-family: "Helvetica Neue", sans-serif; font-size: 12px; }
-  .colb span { font-size: 12px; }
-  .split { display: grid; grid-template-columns: 1.15fr 1fr 0.85fr; gap: 10px; }
-  .sub {
-    border: 1.4px dashed #b7c0c8;
-    border-radius: 12px;
-    padding: 8px 10px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-  .sub h3 { font-size: 15px; font-weight: 650; }
-  .req { display: flex; align-items: center; gap: 6px; }
-  .req b { width: 52px; flex: none; font-size: 12px; }
-  .chip {
-    flex: 1; min-height: 28px;
-    border: 1.15px solid #2c333a; border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 600;
-  }
-  .nums { display: flex; gap: 8px; margin-top: auto; }
-  .num {
-    flex: 1;
-    border: 1.2px solid #2c333a;
-    border-radius: 8px;
-    padding: 6px 8px;
-  }
-  .num .n { font-family: "Helvetica Neue", sans-serif; font-size: 26px; font-weight: 700; line-height: 1; }
-  .num .k { font-size: 13px; font-weight: 650; }
-  .num .s { font-size: 11px; color: #5c6b78; }
-  .num.in { background: #e7f1fa; } .num.in .n { color: #1d4f78; }
-  .num.ca { background: #e7f5e6; } .num.ca .n { color: #2c6b45; }
-  .num.ou { background: #f8e8ee; } .num.ou .n { color: #8a3d5c; }
-  .formula { font-family: "Helvetica Neue", sans-serif; font-style: italic; font-size: 13px; }
-  .mini {
-    border: 1.15px solid #2c333a; border-radius: 6px;
-    padding: 3px 8px; background: #f4f5f6;
-    font-size: 12px; font-family: "Helvetica Neue", sans-serif;
-  }
-  .qmat { grid-template-columns: repeat(6, 16px); grid-auto-rows: 14px; }
-  .qmat i { background: #d5e6f6; }
-  .score { grid-template-columns: repeat(4, 18px); grid-auto-rows: 16px; }
-  .score i { background: #fbe8ec; }
-  .score i.hi { background: #e7a3b2; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harness 与模型：一轮从输入到输出</title>
+  <style>
+    body { margin: 0; background: white; }
+    svg { display: block; width: 100%; height: auto; }
+    @page { size: landscape; margin: 0; }
+  </style>
 </head>
 <body>
-  <div class="page">
-    <h1>Harness 与模型：一轮从输入到输出</h1>
-    <div class="board">
-      <section class="panel a">
-        <h2>(a) Harness · 外壳怎么走完这一轮</h2>
-        <div class="body">
-          <div class="lane">
-            <div class="box blue grow">
-              <h3>Receive <small>Harness</small></h3>
-              <div class="card blue">Prompt<small>先看懂一轮</small></div>
-              <div class="note">用户的话先到外壳，模型此时还没开始算。</div>
-            </div>
-            <div class="arrow"></div>
-            <div class="box gray grow">
-              <h3>Assemble Context <small>Harness</small></h3>
-              <div class="cards">
-                <div class="card gray">System<small>系统提示</small></div>
-                <div class="card gray">History<small>上一轮</small></div>
-                <div class="card blue">Prompt<small>先看懂一轮</small></div>
-                <div class="card tan">Tools<small>search / read</small></div>
-              </div>
-              <div class="note">Context window 是这一次能装下的长度。超长历史由 Harness 取舍。</div>
-            </div>
-          </div>
-          <div class="lane">
-            <div class="box pale grow">
-              <h3>HTTP Request <small>Harness</small></h3>
-              <div class="card pale">Context → Model API<small>超时和失败由 Harness 重试</small></div>
-              <div class="note">这一包 Context 交给 (b)。模型算完后，Token 或 Tool Call 回到外壳。</div>
-            </div>
-            <div class="box tan grow">
-              <h3>Tool loop <small>Harness</small></h3>
-              <div class="cards">
-                <div class="card tan">Tool Call<small>模型提出</small></div>
-                <div class="card tan">Run Tool<small>Harness 执行</small></div>
-                <div class="card tan">Write Back<small>写回 Context</small></div>
-              </div>
-              <div class="note">模型不执行工具。写回后再发 HTTP Request，History 仍由 Harness 重发。</div>
-            </div>
-          </div>
-          <div class="lane">
-            <div class="box green grow">
-              <h3>Stream + History <small>Harness</small></h3>
-              <div class="cells out"><i>先</i><i>看</i><i>懂</i><i>一轮</i><i class="pick">完</i></div>
-              <div class="note">模型一边吐 Token，Harness 一边显示。回答结束后写回 History。</div>
-            </div>
-            <div class="arrow"></div>
-            <div class="box grow">
-              <h3>Usage <small>Harness</small></h3>
-              <div class="nums">
-                <div class="num in"><div class="k">Input</div><div class="n">36</div><div class="s">送入 Token</div></div>
-                <div class="num ca"><div class="k">Cache</div><div class="n">84</div><div class="s">前缀复用</div></div>
-                <div class="num ou"><div class="k">Output</div><div class="n">12</div><div class="s">新生成</div></div>
-              </div>
-            </div>
-          </div>
-          <div class="box gray">
-            <h3>Context window <small>Harness</small></h3>
-            <div class="cards">
-              <div class="card gray">System 8</div>
-              <div class="card gray">History 12</div>
-              <div class="card blue">Prompt 6</div>
-              <div class="card tan">Tools 10</div>
-            </div>
-            <div class="note">这一次组装时的长度预算。它和 Usage 的会话加总不是同一本账。</div>
-          </div>
-        </div>
-      </section>
+<!-- The drawing is a single, self-contained SVG. The three named groups are the panels. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1716 902" role="img" aria-labelledby="title desc">
+  <title id="title">Harness 与模型：明天要带伞吗？</title>
+  <desc id="desc">示例：Harness 把系统提示、杭州这条历史、问题和天气工具定义发给模型。模型提出调用，Harness 查天气，把调用和有雨的结果一起发回。模型逐个生成 Token，Harness 显示回答并记录用量。左上是输入如何累积，右上放大一次推理，底部从左到右是一轮完整问答。</desc>
+  <style>
+    text {
+      font-family: "Chalkboard SE", "Yuanti SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      text-anchor: middle; fill: #26343f; font-size: 19px; stroke: none;
+    }
+    .title { font-size: 32px; font-weight: 700; text-anchor: start; }
+    .head { font-size: 24px; font-weight: 700; }
+    .key { font-size: 21px; font-weight: 700; }
+    .medium { font-weight: 700; }
+    .small { font-size: 17px; }
+    .amount { font-size: 26px; font-weight: 700; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    .blue { fill: #286cae; }
+    .violet { fill: #7648ba; }
+    .green { fill: #087b62; }
+    .formula { font-family: "Avenir Next", "Yuanti SC", sans-serif; font-weight: 500; font-size: 24px; }
+    .variable { font-family: Georgia, "Times New Roman", serif; font-size: 25px; font-style: italic; }
+    .panel, .line, .art, .paper, .math, .flow, .return, .handoff {
+      stroke-linejoin: round; stroke-linecap: round;
+    }
+    .panel { fill: none; stroke: #364855; stroke-width: 2; stroke-dasharray: 7 7; }
+    .paper { stroke: #3c4b57; stroke-width: 1.8; }
+    .art { fill: white; stroke: #41435c; stroke-width: 2.8; }
+    .line, .math, .flow, .return, .handoff { fill: none; stroke-width: 2; stroke: #324451; }
+    .math { stroke-width: 1.6; }
+    .flow { marker-end: url(#tip); }
+    .return { stroke: #8251bf; stroke-dasharray: 6 6; marker-end: url(#purple-tip); }
+    .handoff { stroke: #467fba; stroke-width: 2.3; marker-end: url(#blue-tip); }
+    .matrix { stroke: #527d9f; stroke-width: 1.5; fill: #edf7fd; }
+  </style>
+  <defs>
+    <marker id="tip" markerWidth="6" markerHeight="6" refX="5.4" refY="3" orient="auto">
+      <path d="M0 0 6 3 0 6Z" fill="#324451"/>
+    </marker>
+    <marker id="purple-tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 7 3.5 0 7 1.5 3.5Z" fill="#8251bf"/>
+    </marker>
+    <marker id="blue-tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 7 3.5 0 7 1.5 3.5Z" fill="#467fba"/>
+    </marker>
+    <linearGradient id="inject">
+      <stop stop-color="#a5c7ed" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#6796c9"/>
+    </linearGradient>
 
-      <section class="panel b">
-        <h2>(b) 模型 · Context 怎么算出下一个 Token</h2>
-        <div class="body">
-          <div class="box grow">
-            <h3>Tokenizer <small>模型</small></h3>
-            <div class="rowc">
-              <div class="cells"><i>先</i><i>看</i><i>懂</i><i>一</i><i>轮</i></div>
-              <div class="shape">字 5</div>
-              <div class="arrow"></div>
-              <div class="cells tok"><i>先</i><i>看</i><i>懂</i><i>一轮</i></div>
-              <div class="shape">T 4</div>
-              <div class="arrow"></div>
-              <div class="ids"><i>1182</i><i>904</i><i>331</i><i>2760</i></div>
-            </div>
-          </div>
-          <div class="box grow">
-            <h3>Embedding <small>模型</small></h3>
-            <div class="rowc">
-              <div class="ids"><i>1182</i><i>904</i><i>331</i><i>2760</i></div>
-              <div class="arrow"></div>
-              <div class="grid emb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i class="hi"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              <div class="shape">T × d</div>
-            </div>
-            <div class="note">每个 Token ID 查出一行长度为 d 的向量。到这里处理的是数字。</div>
-          </div>
-          <div class="block">
-            <div class="tag"><span>模型</span><span>Block × L</span></div>
-            <div class="binner">
-              <div class="kv">
-                <div class="shape">KV Cache</div>
-                <div class="kvline">
-                  <div class="kvstack">
-                    <div><div class="grid kgrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shape">K</div></div>
-                    <div><div class="grid vgrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shape">V</div></div>
-                  </div>
-                  <div class="inject"></div>
-                </div>
-                <div class="shape">T × d</div>
-              </div>
-              <div class="core">
-                <div class="attn">Attention
-                  <div class="qkv"><i class="q">Q</i><i>K</i><i>V</i></div>
-                  <div class="rowc" style="justify-content:center; margin-top:6px">
-                    <div class="grid qmat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                    <div class="mini">QKᵀ/√d</div>
-                    <div class="grid score"><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i><i class="hi"></i><i></i><i></i></div>
-                    <div class="mini">Softmax · V</div>
-                  </div>
-                </div>
-                <div class="ffn">FFN / MLP</div>
-                <div class="resrow"><div class="plus">+</div><div class="res">Residual</div></div>
-              </div>
-            </div>
-          </div>
-          <div class="box pink grow">
-            <h3>Logits → Softmax → Next Token <small>模型</small></h3>
-            <div class="rowc">
-              <div class="logits">
-                <div class="colb"><b>1.2</b><i style="height:18px"></i><span>的</span></div>
-                <div class="colb"><b>2.1</b><i style="height:30px"></i><span>了</span></div>
-                <div class="colb pick"><b>4.8</b><i style="height:54px"></i><span>完</span></div>
-                <div class="colb"><b>0.9</b><i style="height:14px"></i><span>吗</span></div>
-                <div class="colb"><b>1.7</b><i style="height:24px"></i><span>吧</span></div>
-              </div>
-              <div class="arrow"></div>
-              <div class="cells out"><i>先</i><i>看</i><i>懂</i><i>一轮</i><i class="pick">完</i></div>
-            </div>
-            <div class="formula">选出后接回序列，再算下一个 Token，直到 Stop。</div>
-          </div>
-        </div>
-      </section>
+    <!-- Reusable drawings: objects passed between steps, not decorative badges. -->
+    <g id="map" class="art">
+      <path fill="#d5f0e2" d="M7 30 31 19 63 30 88 19 94 74 66 86 32 75 6 86Z"/>
+      <path fill="#fff3d9" d="M31 19 63 30 66 86 32 75Z"/>
+      <path stroke="#8cc8dc" stroke-width="7" fill="none" d="M11 48Q30 36 43 58T89 54"/>
+      <path stroke="#fff" stroke-width="5" fill="none" d="M13 75 25 56 52 70 83 31"/>
+      <path fill="#ffaaa1" d="M51 5a20 20 0 0 0-20 20c0 14 20 33 20 33s20-19 20-33A20 20 0 0 0 51 5Z"/>
+      <circle cx="51" cy="25" r="8" fill="#fff9e9"/>
+    </g>
+    <g id="umbrella" class="art">
+      <g transform="rotate(-14 50 50)">
+        <path stroke-width="4" fill="none" d="M50 6V80q0 16-12 13-8-2-7-11"/>
+        <path fill="#b99af0" d="M4 51C6 27 27 13 50 13s44 14 46 38Q85 40 73 51 62 40 50 51 38 40 27 51 15 40 4 51Z"/>
+        <path fill="#ede0ff" d="M27 51Q27 28 50 13V51Q38 40 27 51ZM50 13Q69 22 73 51 85 40 96 51 92 19 50 13Z"/>
+        <path d="m18 34 7-7m42-2 6 7" fill="none" stroke="#fff" stroke-width="4"/>
+      </g>
+      <path d="m78 8-3 6m17 1-4 8M14 15l-3 7" stroke="#558fcb" stroke-width="4"/>
+    </g>
+    <g id="weather" class="art">
+      <g stroke="#bc7924" stroke-width="3.4">
+        <path d="M62 2v6M87 11l-5 5M96 32h-6M34 12l5 5M88 54l-4-5"/>
+        <circle cx="62" cy="32" r="19" fill="#ffda7a"/>
+      </g>
+      <path fill="#d8ecfc" d="M24 72a16 16 0 0 1-4-32 23 23 0 0 1 44-2 18 18 0 0 1 8 34Z"/>
+      <path fill="none" stroke="#fff" stroke-width="5" d="M17 57q1-8 11-9 2-16 17-17"/>
+      <path stroke="#4a91c9" stroke-width="5" d="m30 81-5 11m28-11-5 11m28-11-5 11"/>
+    </g>
+    <g id="message" class="art">
+      <path fill="#abcee8" d="M44 29h36q13 0 13 13v20q0 12-13 12v14L61 74H44q-13 0-13-12V42q0-13 13-13Z"/>
+      <path fill="#fff" d="M21 11h40q13 0 13 13v21q0 12-13 12H37L18 70V57Q7 55 7 45V24q0-13 14-13Z"/>
+      <path stroke="#6d99c2" stroke-width="5" d="M20 28h39M20 41h24"/>
+    </g>
+    <g id="document" class="art">
+      <path fill="#f4faff" d="M21 6h40l19 20v63H21Z"/>
+      <path fill="#b4d8ed" d="M61 6v20h19"/>
+      <path stroke="#6683ac" stroke-width="5" d="M34 36h31M34 49h31M34 62h18"/>
+      <path stroke="#308877" stroke-width="6" fill="none" d="m56 75 8 7 20-20"/>
+    </g>
+    <g id="wrench" class="art">
+      <path fill="#afc8eb" d="M70 6A25 25 0 0 0 39 36L10 65a14 14 0 1 0 20 20l30-30a25 25 0 0 0 30-31L72 40 57 36 54 22Z"/>
+      <circle cx="21" cy="75" r="5"/>
+      <path stroke="#fff" stroke-width="4" d="m29 60 19-19"/>
+      <path fill="#ffcc80" d="m77 63 5 10 10 5-10 4-5 11-5-11-10-4 10-5Z"/>
+    </g>
+    <g id="call" class="art">
+      <rect x="4" y="12" width="92" height="74" rx="9" fill="#fff"/>
+      <path fill="#d4b8f6" d="M4 33V21q0-9 9-9h74q9 0 9 9v12Z"/>
+      <path stroke-width="5" d="M15 23h1m8 0h1m8 0h1"/>
+      <path stroke="#7847b1" stroke-width="5" fill="none" d="m32 48-13 12 13 11m36-23 13 12-13 11M55 43 45 76"/>
+    </g>
+    <g id="envelope" class="art">
+      <path d="M6 39 43 9q6-5 13 0l38 30v46H6Z" fill="#a9b6ec"/>
+      <rect x="20" y="14" width="59" height="56" rx="5" fill="#e3f1fc"/>
+      <rect x="26" y="22" width="58" height="51" rx="5"/>
+      <path d="M35 33h38M35 42h28" stroke="#86aad3" stroke-width="4"/>
+      <path d="M6 39 51 68 94 39v42q0 7-7 7H13q-7 0-7-7Z" fill="#c7b4ef"/>
+      <path d="m9 84 36-25q5-4 11 0l35 25" fill="#ede3f9"/>
+      <circle cx="51" cy="63" r="8" fill="#ffcc8d"/>
+    </g>
+    <g id="plane" class="art">
+      <path d="M6 41 94 6 65 84 46 62 32 77 29 52Z" fill="#d9ccfa"/>
+      <path d="M6 41 94 6 29 52Z" fill="#fcfaff"/>
+      <path d="M29 52 94 6 40 57 32 77Z" fill="#9c80da"/>
+      <path d="M40 57 94 6 65 84Z" fill="#e9e0fb"/>
+      <path d="m55 56 18-24" stroke="white" stroke-width="4"/>
+    </g>
+    <g id="layers" class="art">
+      <path fill="#b9a1e4" d="m4 64 46-22 46 22v8L50 94 4 72Z"/>
+      <path fill="#dfd4f7" d="m4 64 46-22 46 22-46 22Z"/>
+      <path fill="#86c5c5" d="m4 46 46-22 46 22v8L50 76 4 54Z"/>
+      <path fill="#c3e6e3" d="m4 46 46-22 46 22-46 22Z"/>
+      <path fill="#9cbded" d="M4 28 50 6l46 22v8L50 58 4 36Z"/>
+      <path fill="#d6e8ff" d="M4 28 50 6l46 22-46 22Z"/>
+      <path stroke="#7291b6" stroke-width="2" d="m30 27 20-9 21 10-21 10Z" fill="none"/>
+      <g stroke-width="2" fill="#fff">
+        <circle cx="30" cy="27" r="4"/><circle cx="50" cy="18" r="4"/>
+        <circle cx="50" cy="38" r="4"/><circle cx="71" cy="28" r="4"/>
+      </g>
+    </g>
+    <g id="add" class="line">
+      <circle r="14" fill="white"/><path d="M-7 0H7M0-7V7"/>
+    </g>
+    <g id="step-top" class="paper">
+      <path fill="#fff" d="M0 0 10-9H118L108 0Z"/>
+    </g>
+    <g id="cache-row" class="matrix">
+      <rect width="79" height="39" rx="1"/>
+      <path d="M16 0v39M32 0v39M48 0v39M64 0v39M0 13h79M0 26h79" fill="none"/>
+    </g>
+  </defs>
 
-      <section class="panel c">
-        <h2>(c) 边界 · 无状态、两种 Cache、Usage</h2>
-        <div class="body">
-          <div class="split">
-            <div class="sub">
-              <h3>Stateless · 模型无状态</h3>
-              <div class="req"><b>第 1 次</b><div class="chip gray">System</div><div class="chip gray">History</div><div class="chip blue">Prompt</div><div class="chip tan">Tools</div></div>
-              <div class="req"><b>第 2 次</b><div class="chip gray">System</div><div class="chip gray">History</div><div class="chip blue">Prompt</div><div class="chip tan">Tool result</div></div>
-              <div class="req"><b>第 3 次</b><div class="chip gray">System</div><div class="chip gray">History + 答</div><div class="chip blue">新 Prompt</div><div class="chip tan">Tools</div></div>
-              <div class="note">History 存在 Harness 里。每次请求都由 Harness 重发。模型只看见这一包 Context。</div>
-              <div class="cards">
-                <div class="card gray">第 1 次<small>开场</small></div>
-                <div class="card tan">第 2 次<small>工具之后</small></div>
-                <div class="card blue">第 3 次<small>下一轮</small></div>
-              </div>
-            </div>
-            <div class="sub">
-              <h3>两种 Cache</h3>
-              <div class="note"><b>KV Cache · 模型</b>　留下本轮 Key / Value，只服务同一轮生成。</div>
-              <div class="rowc">
-                <div class="grid kgrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                <div class="grid vgrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                <div class="shape">K / V</div>
-              </div>
-              <div class="note"><b>Harness Cache · 外壳</b>　前缀能否复用，记在 Usage 的 Cache。</div>
-              <div class="req">
-                <div class="chip green">System</div>
-                <div class="chip green">History</div>
-                <div class="chip pale">Prompt</div>
-                <div class="chip pale">Tools</div>
-              </div>
-              <div class="note">KV Cache 不是聊天记录。Harness Cache 也不是模型里的 K / V 格子。</div>
-            </div>
-            <div class="sub">
-              <h3>Usage · Harness</h3>
-              <div class="num in"><div class="k">Input</div><div class="n">36</div><div class="s">送入的 Token</div></div>
-              <div class="num ca"><div class="k">Cache</div><div class="n">84</div><div class="s">前缀复用</div></div>
-              <div class="num ou"><div class="k">Output</div><div class="n">12</div><div class="s">新生成 Token</div></div>
-              <div class="note">Context window 管这一次装不装得下。Usage 管会话加总。示意数字不对真实账单。</div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
+  <rect width="1716" height="902" fill="#fff"/>
+  <!-- (a) Three sources, then the common prefix and the two appended messages. -->
+  <g id="context">
+    <rect x="23" y="23" width="748" height="59" rx="24" fill="#e2f0fd"/>
+    <rect x="21" y="21" width="752" height="610" rx="26" class="panel"/>
+    <text x="42" y="64" class="title">(a) Harness 如何组装上下文？</text>
+    <text x="747" y="61" class="end blue">+ 表示新增 Token（示意）</text>
+
+    <rect x="41" y="94" width="711" height="178" rx="17" fill="#f3f0f9"/>
+    <text x="151" y="124" class="head">系统与历史</text>
+    <text x="392" y="124" class="head">用户提问</text>
+    <text x="631" y="124" class="head">工具定义</text>
+    <g class="paper">
+      <rect x="54" y="134" width="182" height="98" rx="5" fill="#e2f0fd"/>
+      <text x="64" y="153" class="start small">System · 中文简答</text>
+      <rect x="69" y="159" width="182" height="99" rx="5" fill="#fff"/>
+      <path d="M69 186v-22q0-6 6-6h170q6 0 6 6v22Z" fill="#e2f0fd"/>
+      <text x="80" y="179" class="start medium">History</text>
+      <use href="#map" transform="translate(75 192) scale(.65)"/>
+      <text x="192" y="229" class="key">我在杭州</text>
+      <text x="273" y="214" class="amount violet">+</text>
+
+      <rect x="294" y="135" width="182" height="98" rx="5" fill="#dff3e8"/>
+      <rect x="301" y="147" width="182" height="98" rx="5" fill="#effaf4"/>
+      <rect x="308" y="159" width="182" height="99" rx="5" fill="#fff"/>
+      <path d="M308 186v-22q0-6 6-6h170q6 0 6 6v22Z" fill="#dff3e8"/>
+      <text x="319" y="179" class="start medium">Prompt</text>
+      <use href="#umbrella" transform="translate(314 188) scale(.68)"/>
+      <text x="437" y="216" class="key">明天要</text>
+      <text x="437" y="242" class="key">带伞吗？</text>
+      <text x="512" y="214" class="amount violet">+</text>
+
+      <rect x="534" y="135" width="182" height="98" rx="5" fill="#fff0e0"/>
+      <rect x="541" y="147" width="182" height="98" rx="5" fill="#fff9f2"/>
+      <rect x="548" y="159" width="182" height="99" rx="5" fill="#fff"/>
+      <path d="M548 186v-22q0-6 6-6h170q6 0 6 6v22Z" fill="#fff0e0"/>
+      <text x="559" y="179" class="start medium">Tools · weather</text>
+      <use href="#weather" transform="translate(553 190) scale(.65)"/>
+      <text x="674" y="216" class="key">查天气</text>
+      <text x="674" y="241" class="small">城市、日期</text>
+    </g>
+
+    <text x="324" y="305" class="key violet">无状态 API：请求 ② 重发原 Context，再加调用和结果</text>
+    <path class="return" d="M253 316Q162 319 119 361"/>
+    <path class="return" d="M158 384C218 340 297 390 338 344S391 369 351 352 516 324 628 309"/>
+    <use href="#envelope" transform="translate(74 362) scale(.85)"/>
+    <use href="#plane" transform="translate(630 273) scale(.7)"/>
+
+    <!-- A staircase denotes append order. The printed counts, not the heights, are quantities. -->
+    <g class="paper">
+      <use href="#step-top" x="66" y="448"/>
+      <rect x="66" y="448" width="108" height="112" fill="#e9eef6"/>
+      <use href="#step-top" x="174" y="426"/>
+      <rect x="174" y="426" width="108" height="134" fill="#e2f0fd"/>
+      <use href="#step-top" x="282" y="404"/>
+      <rect x="282" y="404" width="108" height="156" fill="#dff3e8"/>
+      <use href="#step-top" x="390" y="382"/>
+      <rect x="390" y="382" width="108" height="178" fill="#fff0e0"/>
+      <use href="#step-top" x="498" y="360"/>
+      <rect x="498" y="360" width="108" height="200" fill="#eae6f5"/>
+      <use href="#step-top" x="606" y="338"/>
+      <rect x="606" y="338" width="108" height="222" fill="#eee5fa"/>
+    </g>
+    <use href="#document" transform="translate(100 450) scale(.39)"/>
+    <use href="#message" transform="translate(202 431) scale(.52)"/>
+    <use href="#umbrella" transform="translate(306 412) scale(.59)"/>
+    <use href="#wrench" transform="translate(412 397) scale(.64)"/>
+    <use href="#call" transform="translate(517 376) scale(.7)"/>
+    <use href="#weather" transform="translate(622 356) scale(.76)"/>
+    <text x="120" y="503" class="medium">System</text>
+    <text x="228" y="495" class="medium">History</text>
+    <text x="336" y="487" class="medium">Prompt</text>
+    <text x="444" y="477" class="medium">Tools</text>
+    <text x="552" y="466" class="medium">Tool Call</text>
+    <text x="660" y="455" class="medium">Result</text>
+    <text x="120" y="528" class="small">系统提示</text>
+    <text x="228" y="518" class="small">历史对话</text>
+    <text x="336" y="512" class="small">本轮提问</text>
+    <text x="444" y="504" class="small">可用工具</text>
+    <text x="552" y="493" class="small">调用请求</text>
+    <text x="660" y="482" class="small">天气结果</text>
+    <text x="120" y="552" class="key blue">+8</text>
+    <text x="228" y="552" class="key blue">+12</text>
+    <text x="336" y="552" class="key blue">+6</text>
+    <text x="444" y="552" class="key blue">+10</text>
+    <text x="552" y="552" class="key violet">+8</text>
+    <text x="660" y="552" class="key violet">+4</text>
+    <path class="line" style="stroke:#447bad" d="M66 568q0 8 10 8h195l11 7 11-7h191q10 0 10-8"/>
+    <path class="line" style="stroke:#8251bf" d="M502 568q0 8 10 8h85l11 7 11-7h85q10 0 10-8"/>
+    <text x="280" y="611" class="head">请求 ①　输入 <tspan class="blue">36</tspan> 个 Token</text>
+    <text x="608" y="611" class="key">请求 ②　36 + 12 = <tspan class="violet">48</tspan></text>
+  </g>
+
+  <!-- (b) The top row is a forward pass. Below it, expand the block and the output head. -->
+  <g id="model" transform="translate(798 0)">
+    <rect x="2" y="23" width="893" height="59" rx="24" fill="#fff0e0"/>
+    <rect x="0" y="21" width="897" height="610" rx="26" class="panel"/>
+    <text x="22" y="64" class="title">(b) 模型怎样选出下一个 Token？</text>
+    <text x="870" y="61" class="end">请求 ② · 预测「伞」</text>
+
+    <path class="return" d="M851 538Q877 538 877 504V118Q877 96 851 96H437Q420 96 420 107"/>
+    <rect x="547" y="85" width="195" height="23" fill="#fff"/>
+    <text x="644" y="102" class="small violet">接回序列，直到 Stop</text>
+    <text x="94" y="130" class="key">Tokenizer</text>
+    <text x="259" y="130" class="key">Token ID</text>
+    <text x="420" y="130" class="key">Embedding</text>
+    <text x="588" y="130" class="key">Transformer</text>
+    <text x="778" y="130" class="key">LM Head</text>
+    <g class="paper">
+      <rect x="25" y="144" width="136" height="70" rx="7" fill="#effaf4"/>
+      <path d="M25 179h136m-83-35v35m39-35v70m-48-35v35" fill="none"/>
+      <text x="52" y="169">明天</text><text x="98" y="169">要</text><text x="139" y="169">带</text>
+      <text x="47" y="203" class="medium green">伞</text><text x="93" y="203">吗</text><text x="141" y="203">？</text>
+      <rect x="200" y="144" width="118" height="70" rx="7" fill="#f3f0f9"/>
+      <path d="M200 179h118m-79-35v70m39-70v70" fill="none"/>
+      <text x="219" y="168">17</text><text x="259" y="168">42</text><text x="298" y="168">53</text>
+      <text x="219" y="203" class="medium green">86</text><text x="259" y="203">11</text><text x="298" y="203">9</text>
+    </g>
+    <g class="matrix" transform="translate(362 143)">
+      <rect width="116" height="72"/>
+      <path fill="#b5e6ce" d="M0 36h116v12H0Z"/>
+      <path fill="none" d="M0 12h116M0 24h116M0 60h116M14 0v72M29 0v72M43 0v72M58 0v72M73 0v72M87 0v72M102 0v72"/>
+    </g>
+    <use href="#layers" transform="translate(544 134) scale(.88)"/>
+    <g class="line">
+      <path stroke="#6fbfa4" stroke-width="12" d="M741 154h76"/>
+      <path stroke="#9abbe1" stroke-width="12" d="M741 179h25"/>
+      <path stroke="#cbb2e6" stroke-width="4" d="M741 200v9"/>
+    </g>
+    <text x="710" y="161" class="medium">伞</text><text x="840" y="161">3</text>
+    <text x="710" y="186" class="medium">包</text><text x="840" y="186">1</text>
+    <text x="710" y="211" class="medium">水</text><text x="840" y="211">0</text>
+    <path class="flow" d="M168 179h24"/>
+    <path class="flow" d="M325 179h29"/>
+    <path class="flow" d="M486 179h47"/>
+    <path class="flow" d="M641 179h45"/>
+    <text x="94" y="241" class="small">分词 · 提问节选</text>
+    <text x="259" y="241" class="small">词表编号</text>
+    <text x="420" y="241" class="small">向量矩阵 T × d</text>
+    <text x="588" y="241" class="medium">Block × L</text>
+    <text x="778" y="241" class="small">Logits · 候选分数</text>
+
+    <!-- The dashed guides are a magnification, not another forward pass. -->
+    <path class="line" style="stroke:#a7a5b4;stroke-width:1.5;stroke-dasharray:3 6" d="M539 245 177 294M630 245 654 296"/>
+    <text x="395" y="294" class="key green" style="paint-order:stroke;stroke:#fff;stroke-width:12">展开一层 Transformer Block</text>
+    <path d="M153 317Q226 299 443 304T650 326Q676 407 651 513Q466 543 162 518Q138 455 153 317Z" fill="#effaf4" stroke="#b9dbc9" stroke-width="1.5"/>
+    <text x="86" y="341" class="key violet">KV Cache</text>
+    <text x="86" y="366" class="small">复用前缀的</text>
+    <text x="86" y="388" class="small">键和值</text>
+    <use href="#cache-row" x="53" y="401"/>
+    <use href="#cache-row" x="53" y="458"/>
+    <text x="34" y="428" class="medium">K</text><text x="34" y="486" class="medium">V</text>
+    <path d="M136 436h25v-10l22 19-22 19v-10h-25Z" fill="url(#inject)"/>
+
+    <rect x="186" y="337" width="226" height="164" rx="12" fill="#fffaf9" stroke="#db747d" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="299" y="364" class="key">Attention</text>
+    <g class="paper">
+      <rect x="204" y="375" width="48" height="32" rx="5" fill="#d7eafb"/>
+      <rect x="264" y="375" width="48" height="32" rx="5" fill="#dff3e8"/>
+      <rect x="343" y="375" width="48" height="32" rx="5" fill="#f9dfe7"/>
+      <text x="228" y="398" class="key">Q</text><text x="288" y="398" class="key">K</text><text x="367" y="398" class="key">V</text>
+    </g>
+    <path class="math" d="M228 408v7l28 6 32-6v-7M367 408v13"/>
+    <g class="matrix" transform="translate(213 428)">
+      <rect width="84" height="60" fill="#fff"/>
+      <path fill="#c8e8d9" d="M0 0h21v15h21v15h21v15h21v15H0Z"/>
+      <path fill="#73beab" d="M0 0h21v15H0ZM21 15h21v15H21ZM0 30h21v15H0ZM42 45h21v15H42Z"/>
+      <path fill="none" d="M21 0v60M42 0v60M63 0v60M0 15h84M0 30h84M0 45h84"/>
+    </g>
+    <text x="319" y="467" class="amount">×</text>
+    <g class="matrix" transform="translate(340 428)">
+      <rect width="52" height="60" fill="#f7e1ec"/>
+      <path fill="none" d="M0 15h52M0 30h52M0 45h52M13 0v60M26 0v60M39 0v60"/>
+    </g>
+    <text x="96" y="304" class="medium">输入 X</text>
+    <path class="flow" d="M140 299h22v66h21"/>
+    <path class="flow" d="M162 322h282v75"/>
+    <path class="flow" d="M413 416h15"/>
+    <use href="#add" x="444" y="416"/>
+    <path class="flow" d="M459 416h29"/>
+    <rect x="491" y="372" width="90" height="87" rx="8" class="paper" fill="#f9e4ec"/>
+    <g class="math">
+      <path d="M507 397 535 384 565 397 535 410 507 397H565M535 384v26"/>
+      <g fill="#fff">
+        <circle cx="507" cy="397" r="5"/><circle cx="565" cy="397" r="5"/>
+        <circle cx="535" cy="384" r="5"/><circle cx="535" cy="410" r="5"/>
+      </g>
+    </g>
+    <text x="536" y="446" class="key">FFN</text>
+    <path class="flow" d="M582 416h22"/>
+    <use href="#add" x="620" y="416"/>
+    <path class="flow" d="M470 416v65h150v-47"/>
+    <path class="flow" d="M635 416h21"/>
+    <text x="544" y="508" class="small green">Residual · 残差相加</text>
+
+    <path class="flow" d="M777 254v26"/>
+    <text x="778" y="310" class="head">Softmax</text>
+    <text x="778" y="337" class="small">概率 · 三选一示意</text>
+    <g transform="translate(684 354)">
+      <g stroke="#4d6779" stroke-width="1.5">
+        <rect x="1" y="20" width="42" height="88" rx="4" fill="#bde9d7"/>
+        <rect x="65" y="96" width="42" height="12" rx="3" fill="#d6e7f9"/>
+        <rect x="129" y="103.6" width="42" height="4.4" rx="2" fill="#e1d6f3"/>
+      </g>
+      <text x="22" y="11" class="small medium green">84.4%</text>
+      <text x="86" y="87" class="small">11.4%</text>
+      <text x="150" y="94" class="small">4.2%</text>
+      <text x="22" y="135" class="key green">伞</text>
+      <text x="86" y="135">包</text>
+      <text x="150" y="135">水</text>
+    </g>
+    <path class="flow" d="M706 496q0 13 25 20"/>
+    <rect x="682" y="520" width="168" height="46" rx="9" class="paper" fill="#fff"/>
+    <path fill="#dff3e8" stroke="#53927d" stroke-width="1.7" d="M801 520h40q9 0 9 9v28q0 9-9 9h-40Z"/>
+    <text x="744" y="551" class="key">…记得带</text>
+    <text x="826" y="552" class="amount green">伞</text>
+    <text x="766" y="600" class="key violet">采样 · Next Token</text>
+
+    <text x="33" y="575" class="start key violet">注意力</text>
+    <text x="124" y="575" class="start formula"><tspan class="variable">A</tspan> = softmax</text>
+    <path class="math" d="M277 538q-18 29 0 58M439 538q18 29 0 58M286 567h72"/>
+    <text x="323" y="559" class="variable">QK<tspan dy="-8" font-size="16">T</tspan></text>
+    <path class="math" d="m294 583 5-2 6 11 5-19h35"/>
+    <text x="328" y="592" class="variable" style="font-size:21px">d<tspan dy="4" font-size="14">k</tspan></text>
+    <text x="398" y="575" class="formula">+ <tspan class="variable">M</tspan></text>
+    <text x="469" y="575" class="start formula">输出 = <tspan class="variable">A V</tspan></text>
+    <text x="350" y="618" class="small">M 是因果掩码：每个位置只能看到自己和前面的 Token。</text>
+  </g>
+
+  <!-- (c) Read across the hand-offs. A model call is separate from running the tool. -->
+  <g id="round-trip">
+    <rect x="23" y="648" width="1670" height="47" rx="22" fill="#dff3e8"/>
+    <rect x="21" y="646" width="1674" height="238" rx="26" class="panel"/>
+    <text x="42" y="682" class="title">(c) 问答示例：谁查天气，谁生成回答？</text>
+    <text x="1666" y="679" class="end green">假设请求 ② 命中前缀缓存（Prompt Cache），复用 36 个输入 Token</text>
+    <text x="126" y="727" class="key blue">Harness · 发送</text>
+    <text x="352" y="727" class="key violet">模型 · Tool Call</text>
+    <text x="579" y="727" class="key blue">Harness · 执行工具</text>
+    <text x="817" y="727" class="key blue">Harness · 写回重发</text>
+    <text x="1056" y="727" class="key violet">模型 · 逐 Token 生成</text>
+    <text x="1304" y="727" class="key blue">Harness · Stream</text>
+    <text x="1566" y="727" class="key blue">Harness · Usage</text>
+
+    <use href="#envelope" transform="translate(69 730) scale(1.13)"/>
+    <path class="handoff" d="M185 789q34-20 70 0"/>
+    <g transform="translate(274 750)">
+      <rect width="156" height="79" rx="10" class="paper" fill="#f4effc"/>
+      <path d="M0 28H156" class="math"/>
+      <path d="M12 14h2m9 0h2m9 0h2" stroke="#926dbd" stroke-width="6" stroke-linecap="round"/>
+      <text x="98" y="20" class="small medium violet">weather</text>
+      <text x="78" y="61" class="key">杭州，明天</text>
+    </g>
+    <path class="handoff" d="M443 787q34 20 66 0"/>
+    <use href="#weather" transform="translate(524 733) scale(1.13)"/>
+    <path class="handoff" d="M649 789q31-21 69 0"/>
+    <g transform="translate(736 741)" class="paper">
+      <path d="M5 24V8q0-6 6-6h52l13 12h67q8 0 8 8v72H5Z" fill="#96b7eb"/>
+      <rect x="17" y="11" width="119" height="53" rx="5" fill="#e2f0fd"/>
+      <rect x="24" y="24" width="119" height="53" rx="5" fill="#eee5fa"/>
+      <rect x="31" y="37" width="119" height="53" rx="5" fill="#ffebd4"/>
+      <path d="M0 57h160l-8 36H8Z" fill="#c6e3f9"/>
+      <text x="80" y="82" class="medium">+ 调用和结果</text>
+    </g>
+    <path class="handoff" d="M904 788q37 19 78 0"/>
+    <use href="#layers" transform="translate(998 733) scale(1.12)"/>
+    <path class="handoff" d="M1121 789q32-20 61 0"/>
+    <g transform="translate(1190 746)" class="paper">
+      <path d="M15 0H211q15 0 15 15v52q0 15-15 15H60L38 95V82H15Q0 82 0 67V15Q0 0 15 0Z" fill="#effaf4"/>
+      <use href="#umbrella" transform="translate(9 9) scale(.65)"/>
+      <text x="148" y="34" class="medium">杭州明天有雨，</text>
+      <text x="148" y="63" class="medium">出门记得带<tspan class="green">伞</tspan>。</text>
+    </g>
+    <path class="handoff" d="M1427 788q24 18 47 0"/>
+    <g transform="translate(1486 741)">
+      <path class="paper" fill="#fff8e7" d="M0 4 10 0l10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4v91l-10-4-10 4-10-4-10 4-10-4-10 4-10-4-10 4-10-4-10 4-10-4-10 4-10-4-10 4-10-4-10 4Z"/>
+      <text x="15" y="29" class="start medium">输入</text><text x="144" y="29" class="end key blue">84</text>
+      <text x="15" y="53" class="start small">其中缓存</text><text x="144" y="53" class="end medium green">36</text>
+      <text x="15" y="81" class="start medium">输出</text><text x="144" y="81" class="end key violet">20</text>
+    </g>
+    <text x="126" y="865">HTTP 请求 ①</text>
+    <text x="352" y="865">提出调用 · 8 Token</text>
+    <text x="579" y="865">返回「有雨」</text>
+    <text x="817" y="865">HTTP 请求 ②</text>
+    <text x="1056" y="865">回答 · 12 Token</text>
+    <text x="1304" y="865">流式显示，保存历史</text>
+    <text x="1566" y="865">两次合计 · 示意</text>
+  </g>
+</svg>
 </body>
 </html>

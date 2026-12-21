@@ -1,116 +1,101 @@
 # Harness 与模型：一轮从输入到输出
 
-对着这张图学。图分成三块虚线面板：(a) 是 Harness，(b) 是模型，(c) 是无状态、两种 Cache 和 Usage。每块标了 Harness 或模型。示意数字只用来看结构。
+上一轮你说「我在杭州」，这次只问「明天要带伞吗？」。回答里的**杭州来自历史，有雨来自天气工具，整句话由模型生成**。把这三件事接起来的程序叫 Harness（智能体运行时）。
 
-![Harness 与模型：一轮从输入到输出](harness-llm-inference.png)
+先从底部 **(c)** 看完这一轮，再回到 **(a)** 看两次请求差在哪，最后用 **(b)** 追踪一个「伞」字。天气、分词、编号、概率和用量都是演算示例，不是实时预报或真实账单。
 
-分工边界见 [Harness 与模型怎么分工](harness-and-model-flow.md)。模型内部更早的一版细图见 [LLM 推理：一轮怎么跑完](ai-beginner-execution-panorama.md)。
+![Harness 将一次提问组装成两次模型请求；模型先提出天气查询，再根据结果逐个生成回答 Token。](harness-llm-inference.png)
 
-## 怎么看
+[打开高清图](harness-llm-inference.png) · [可编辑图源（下载后用浏览器打开）](harness-llm-inference.html)
 
-1. 先看 (a)。Harness 收下 Prompt，拼 Context，发 HTTP Request。模型若提出 Tool Call，由 Harness 执行并写回。最后由 Harness 做 Stream、写 History、记 Usage。
-2. 再看 (b)。模型做 Tokenizer、Embedding、Block × L、Logits 和 Next Token。Block 里有 Attention、Q / K / V、FFN 和 Residual。
-3. 再看颜色。蓝是 Prompt，灰是 System / History，tan 是 Tools 和 Tool Call，粉是 Attention、KV Cache 和 Output，绿是 Response 和 Cache。
-4. 最后看 (c)。模型无状态，History 每次由 Harness 重发。KV Cache 和 Harness Cache 不是同一种东西。Usage 是会话加总。
+## (c) 一个问题为什么要请求两次模型？
 
-## 边界
+顺着底部的箭头读。**蓝字是 Harness，紫字是模型侧**。为了看清边界，图中把分词、采样、解码等推理服务的工作也归在模型侧；神经网络本身负责算出候选分数。
 
-**Harness** 负责收集输入、拼 Context、调接口、执行工具、写回历史、计费与重试。**模型**负责 Tokenizer → Embedding → Transformer → Logits → 采样出下一个 Token。
+1. **Harness 发送请求 ①。** 它收到问题，找出上一轮的地点，附上工具说明，向模型 API 发送 HTTP 请求。这时还没有天气预报。
+2. **模型提出 Tool Call。** 它生成工具名 `weather` 和参数「杭州、明天」。这只是一条调用请求，天气工具还没运行。
+3. **Harness 执行工具。** 它检查工具是否可用、参数是否有效，再调用天气服务。假设工具返回「有雨」。
+4. **Harness 发请求 ②。** 它把刚才的调用和对应的返回结果一起放回上下文。现在模型才有了回答所需的预报。
+5. **模型生成回答，Harness 负责显示。** 模型侧把新 Token 解码成文字片段（Detokenize）。Harness 收到一段就显示一段（Stream），最后保存对话并汇总用量（Usage）。
 
-| 谁 | 做什么 | 不做什么 |
-| --- | --- | --- |
-| Harness | 收 Prompt、拼 Context、发 HTTP、跑工具、写回、流式渲染、写 History、记 Usage | 不算下一个 Token |
-| 模型 | 切 Token、查 Embedding、做多层计算、采样、必要时吐出 Tool Call | 不存上一轮，不执行工具，不画界面 |
+你看到的是：「杭州明天有雨，出门记得带伞。」
 
-## (a) Harness
+**一轮对话、一次模型请求、一次工具调用是三种计数。** 这个例子是 1 轮、2 次模型请求、1 次工具调用。如果只让模型改写一句话，它可以直接回答；如果还需要查别的资料，工具调用和重新请求也可以重复。
 
-### Harness · Receive
+## (a) 两次请求里各有什么？
 
-用户发出 Prompt。先接到的是 Harness。图上的例句是「先看懂一轮」。
+左上三叠纸表示信息来源。下面的阶梯表示把消息依次接到末尾，`+` 后的数是这段新增的 Token 数。**看数字算长度，台阶高度不代表数量。**
 
-### Harness · Assemble Context
+| 加入哪次请求 | 材料 | 例子 | 新增 Token |
+| --- | --- | --- | ---: |
+| ① 和 ② | System · 系统提示 | 用中文简短回答 | 8 |
+| ① 和 ② | History · 历史对话 | 我在杭州 | 12 |
+| ① 和 ② | Prompt · 本轮提问 | 明天要带伞吗？ | 6 |
+| ① 和 ② | Tools · 工具定义 | `weather` 需要城市和日期 | 10 |
+| 仅 ② | Tool Call · 模型提出的调用 | `weather(杭州, 明天)` | 8 |
+| 仅 ② | Tool Result · 工具返回值 | 有雨 | 4 |
 
-Harness 把 System、History、Prompt、Tools 拼成这一次的 Context。Context window 是组装时的长度预算。超长的历史由 Harness 取舍。模型不会自己决定带上哪一段旧对话。
+所以请求 ① 的输入是 `8 + 12 + 6 + 10 = 36`。请求 ② 的输入是 `36 + 8 + 4 = 48`。注意那 8 个调用 Token：它们先是请求 ① 的**输出**，写回后又成了请求 ② 的**输入**。工具返回的 4 个 Token 只算进第二次输入。
 
-### Harness · HTTP Request
+### 原来的 36 个为什么还要发？
 
-Harness 把拼好的 Context 发给模型接口。失败和超时由 Harness 重试。
+图里用的是无状态（Stateless）API。模型只根据当次提供的上下文（Context）计算。Harness 必须把有关的历史带上，否则「明天要带伞吗？」这句话里没有地点。有些服务允许用会话 ID 续接，由服务端取回历史，原理仍是把需要的内容提供给本次推理。
 
-## (b) 模型
+**Context window（上下文窗口）**限制一次推理能容纳的序列长度。以输入和输出共用窗口的模型为例，请求 ② 要容纳 48 个输入 Token 和 12 个回答 Token，共 60 个。Harness 组装请求时就要给输出留空间；装不下时可以截取历史、做摘要或缩短工具结果。
 
-### 模型 · Tokenizer
+## (b) 模型怎么写出「伞」？
 
-文字切成 Token，并得到 Token ID。图上 5 个字「先看懂一轮」切成 4 个 Token：`先` `看` `懂` `一轮`。编号 `1182` `904` `331` `2760` 是示意。后面的长度按 Token 计。
+右上把两个时刻画在一起：上排左边取用户提问做分词示例；右边的候选分数则来自请求 ② 已经生成到「杭州明天有雨，出门记得带」的时刻。模型在预测接下来的一枚 Token。
 
-### 模型 · Embedding
+### 文字变成向量
 
-每个 Token ID 查出一列长度 `d` 的数字。形状从 `T` 变成 `T × d`。到这里，模型处理的是数字，不是汉字。
+- **Tokenizer（分词器）**把提问切成 `明天 | 要 | 带 | 伞 | 吗 | ？`。7 个字符在这里对应 6 个 Token。真实切法取决于词表，不一定一字一块。
+- **Token ID（词表编号）**依次为 `17 | 42 | 53 | 86 | 11 | 9`。绿色的「伞」对应 86；编号只是查表地址，数字大小不表示词义。
+- **Embedding（嵌入）**给每个 ID 查出一行长度为 `d` 的向量。`T` 个 Token 组成 `T × d` 的矩阵。绿色的第 4 行与左侧的 86 对应。图中只画了提问的 6 行，实际输入还包括其他消息。
 
-### 模型 · Transformer Block × L
+### 展开一层 Transformer Block
 
-同一套计算重复 L 层。图上只展开一层。
+`Block × L` 表示串联 L 层，上一层的输出是下一层的输入。图中浅绿区域放大一层，省略了归一化、位置编码和多头拼接等细节。
 
-**Attention** 在红虚线框里。Q 是当前 Token 的问题，K 是已看见内容的索引，V 是这些内容带着的信息。`QKᵀ` 得到分数表，Softmax 把分数变成权重，再按权重取出 V。
+1. **Attention（注意力）**从输入表示 `X` 算出 Q（Query，查什么）、K（Key，用什么匹配）、V（Value，提供什么内容）。例如生成「伞」时，前文的「有雨」可以提供线索。
+2. **权重矩阵**：一个注意力头计算 `A = softmax(QKᵀ / √dₖ + M)`。`dₖ` 是键向量的维数。因果掩码 `M` 禁止看未来的位置，所以格子的右上角留白。每行权重加起来是 1，`A V` 按权重汇总信息。
+3. **FFN / MLP（前馈网络）**对每个位置的表示分别做变换。图中两个 `+` 是残差连接（Residual），分别把 Attention 和 FFN 各自的输入加回它们的输出。
 
-然后 **FFN / MLP** 对每个 Token 再变换一次。**Residual** 把结果加回进入这一层之前的表示。
+首次处理输入叫 **Prefill**。之后逐个生成叫 **Decode**。推理服务可以把各层已经算过的 K、V 存在 **KV Cache** 里，解码时复用前面的位置，减少重复计算。
 
-**KV Cache** 留下这一轮已经算过的 Key / Value。生成下一个 Token 时可以复用，不必把前缀从头再算。它不是聊天记录。
+### 把分数变成下一个 Token
 
-### 模型 · Logits → Softmax → Next Token
+**LM Head（输出层）**把最后位置的表示变成词表中每个候选的分数（Logits）。为了方便手算，假设只有三个候选，用温度 1 做 Softmax：
 
-Logits 是各候选的分数。图上 `完` 的分数最高，只是示意。Softmax 之后变成概率，再采样出下一个 Token。选出后接回序列，再算下一个，直到 Stop。这就是逐 Token 生成。
+| 候选 | 伞 | 包 | 水 |
+| --- | ---: | ---: | ---: |
+| Logits | 3 | 1 | 0 |
+| 概率 | 84.4% | 11.4% | 4.2% |
 
-如果需要工具，模型在这里吐出 **Tool Call**，例如工具名 `read` 和参数。模型只提出调用，自己不执行。
+「伞」的概率为 `e³ / (e³ + e¹ + e⁰) ≈ 84.4%`。这里的 Softmax 在**候选词之间**分配概率，Attention 里的 Softmax 在**上下文位置之间**分配权重。
 
-### Harness · Run Tool
+这一次采样选中了「伞」。沿紫色虚线回到上排，把新 Token 接到序列后，再预测下一枚，直到遇到停止条件。采样不保证每次都选最高分。图中回答的一种示意切法是 `杭州 | 明天 | 有 | 雨 | ， | 出 | 门 | 记 | 得 | 带 | 伞 | 。`，共 12 个 Token。
 
-Harness 真正执行 search / read。工具结果由 Harness 拿回来。
+## 回到底部：怎么读 Usage？
 
-### Harness · Write Back + HTTP Request
+本例假设服务支持前缀缓存（Prompt Cache），请求 ② 的前 36 个输入 Token 全部命中，并采用「输入总数包含缓存命中」的口径。实际服务的最小缓存长度、计数和计价方式可能不同。
 
-Harness 把 Tool result 写回 Context，并再次带上 System、History、Prompt，然后重新请求模型。模型是无状态的，所以 History 必须重发。
+| 模型请求 | 输入 Input | 其中缓存命中 | 输出 Output |
+| --- | ---: | ---: | ---: |
+| ① 提出工具调用 | 36 | 0 | 8 |
+| ② 根据结果回答 | 48 | 36 | 12 |
+| 本轮合计 | **84** | **36** | **20** |
 
-### 模型 · Response Tokens
+**36 已包含在 84 里。** 两次请求合计处理的输入和输出是 `84 + 20 = 104` 个 Token。不能再加 36，也不能拿 104 与一次请求的窗口上限直接比较。
 
-模型根据新的 Context 继续逐 Token 生成最终回答。Detokenize 把 Token 还原成文字片段。图上绿色的「完」是新生成的 Token。
-
-### Harness · Stream + History + Usage
-
-模型一边生成，Harness 一边接收并显示，所以字会往外冒。回答结束后，Harness 把这一轮写回 History，并记下 Usage：
-
-| 账 | 看什么 |
-| --- | --- |
-| Input | 送入的 Token |
-| Cache | 前缀复用 |
-| Output | 新生成的 Token |
-
-Usage 是 Harness 记的账，不是模型在画用量面板。
-
-## (c) 边界
-
-### Stateless · 模型无状态
-
-第 1 次请求、工具之后的第 2 次请求、下一轮的第 3 次请求，都由 Harness 重新组装。模型每次只看见这一包 Context。History 存在 Harness 里。没重发，模型就看不见上一轮。
-
-### 两种 Cache
-
-| | KV Cache | Harness Cache |
-| --- | --- | --- |
-| 谁的 | 模型计算内部 | Harness 或服务商 |
-| 留什么 | Key / Value | 提示词前缀能否复用 |
-| 用在哪 | 同一轮生成下一个 Token | Usage 里的 Cache |
-| 不是什么 | 不是 History | 不是 KV 格子本身 |
-
-### Stream + Usage
-
-右边的 36、84、12 是示意。Input 可拆成 System、History、Prompt、Tools。Cache 表示前缀复用。Output 是本轮新生成的 Token。Context window 管这一次装不装得下，Usage 管会话加总。不要把示意数字加起来对真实账单。
+- **History** 解决“这次能看到哪些旧消息”。即使不命中缓存，带进来的历史仍然可见。
+- **KV Cache** 是推理内部保存的键和值。**Prompt Cache** 是服务在请求之间复用相同前缀计算的能力，底层可以复用 KV。它不等于 Harness 保存的聊天记录，也不等于应用直接缓存一次天气查询的结果。
 
 ## 自测
 
-1. Prompt 最先被谁接到？
-2. Tokenizer、Embedding、Attention、Logits 是谁在做？
-3. Tool Call 和 Run Tool 分别是谁？
-4. 为什么第二次请求还要重发 History？
-5. KV Cache 和 Usage 的 Cache 差在哪？
-6. 字在屏幕上往外冒，是谁在渲染？
-7. Context window 和 Usage 为什么是两本账？
+1. 如果工具调用还没执行，模型手里有没有「有雨」这条信息？
+2. 请求 ② 为什么是 48 个输入 Token，而不是新增的 12 个？其中哪 8 个来自模型？
+3. 为什么算「伞」的概率和算 Attention 都会用到 Softmax？两次分别在比较什么？
+4. 如果前缀缓存没命中，但两次请求内容没变，模型能看到的历史会变吗？输入总数会变吗？
+
+延伸阅读：[Harness 与模型怎么分工](harness-and-model-flow.md) · [LLM 推理：一轮怎么跑完](ai-beginner-execution-panorama.md)
