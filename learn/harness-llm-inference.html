@@ -12,109 +12,110 @@
     -webkit-font-smoothing: antialiased;
   }
   .page { width: 1760px; padding: 16px 18px 14px; background: #fff; }
-  h1 { font-size: 32px; font-weight: 600; }
+  h1 { font-size: 32px; font-weight: 600; color: #222; }
   .sub { margin-top: 3px; font-size: 14px; color: #5c6b78; }
   .board { display: grid; grid-template-columns: 1.28fr 0.82fr; gap: 12px; margin-top: 10px; align-items: stretch; }
-  .overview, .zoom { border: 1.6px dashed #9aa0a8; border-radius: 14px; background: #fff; }
+  .overview, .zoom { border: 1.5px dashed #b0b6be; border-radius: 14px; background: #fff; }
   .overview { padding: 10px 12px 10px; }
   h2 { font-size: 17px; font-weight: 600; color: #3d4c59; }
   .zoom h2 { color: #2f5f8a; }
   .legend { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-  .legend span { border: 1.1px solid #4a5560; border-radius: 5px; padding: 2px 7px; font-size: 12px; font-weight: 650; }
-  .h { background: #b7d4f0; }
-  .m { background: #e7f1fa; }
+  .legend span { border: 1px solid #5c6570; border-radius: 5px; padding: 2px 7px; font-size: 12px; font-weight: 500; }
+  .h { background: #d7e8f6; }
+  .m { background: #f4f8fc; }
   .stack { margin-top: 6px; display: flex; flex-direction: column-reverse; }
-  .box { border: 1.3px solid #4a5560; border-radius: 8px; padding: 5px 8px 6px; }
+  .box { border: 1px solid #4a5058; border-radius: 8px; padding: 5px 8px 6px; }
   .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .box b { font-size: 15px; font-weight: 650; }
-  .who { font-size: 12px; font-weight: 650; color: #1d4f78; }
-  .box.model .who { color: #8a3d5c; }
-  .box small, .gloss { display: block; margin-top: 1px; font-size: 12px; color: #243040; line-height: 1.3; }
-  .blue { background: #b7d4f0; }
-  .green { background: #c6e6c3; }
-  .pink { background: #f0c0d0; }
-  .tan { background: #f2c59b; }
-  .gray { background: #e6e9ed; }
-  .tensor { background: #e7f1fa; }
+  .box b { font-size: 15px; font-weight: 600; color: #222; }
+  .who { font-size: 12px; font-weight: 500; color: #3d6f99; }
+  .box.model .who { color: #8a4d66; }
+  .box small, .gloss { display: block; margin-top: 1px; font-size: 12px; font-weight: 400; color: #5c6b78; line-height: 1.3; }
+  .blue { background: #eef5fb; }
+  .green { background: #f1f8f0; }
+  .pink { background: #fdf3f6; }
+  .tan { background: #fbf4ea; }
+  .gray { background: #f4f5f7; }
+  .tensor { background: #f2f7fc; }
   .arrow { height: 13px; display: flex; align-items: center; justify-content: center; }
   .chips, .seq { display: flex; gap: 4px; margin-top: 4px; }
   .chips i, .seq i, .ids i {
-    flex: 1; border: 1.1px solid #4a5560; border-radius: 4px; font-style: normal;
+    flex: 1; border: 1px solid #5c6570; border-radius: 4px; font-style: normal;
     font-size: 11px; text-align: center; padding: 3px 2px; background: #fff;
   }
-  .chips i.gray, .seq i.gray, .ids i { background: #d0d4da; }
-  .chips i.blue, .seq i.blue { background: #b7d4f0; }
-  .chips i.tan, .seq i.tan { background: #f2c59b; }
-  .seq i.green { background: #c6e6c3; }
+  .chips i.gray, .seq i.gray, .ids i { background: #d5d8de; }
+  .chips i.blue, .seq i.blue { background: #c9dff3; }
+  .chips i.tan, .seq i.tan { background: #f6d7b4; }
+  .seq i.green { background: #d4edd1; }
   .row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
-  .grid { display: grid; border-top: 1px solid #333; border-left: 1px solid #333; }
+  .grid { display: grid; border-top: 1px solid #444; border-left: 1px solid #444; }
   .grid.five { grid-template-columns: repeat(5, 28px); grid-auto-rows: 24px; }
   .grid.four { grid-template-columns: repeat(4, 32px); grid-auto-rows: 24px; }
   .grid.ids { grid-template-columns: repeat(4, 40px); grid-auto-rows: 22px; }
   .grid.vec { grid-template-columns: repeat(8, 16px); grid-auto-rows: 14px; }
-  .grid i { border-right: 1px solid #333; border-bottom: 1px solid #333; background: #c5daf0; font-style: normal; font-size: 11px; display: flex; align-items: center; justify-content: center; }
-  .grid.tok i { background: #d0d4da; }
-  .shape { font-family: "Helvetica Neue", sans-serif; font-size: 12px; font-style: italic; color: #1d4f78; }
-  .fat { width: 18px; height: 10px; background: #8aa0b3; clip-path: polygon(0 18%, 68% 18%, 68% 0, 100% 50%, 68% 100%, 68% 82%, 0 82%); }
-  .block { border: 1.4px solid #c4a574; background: #f8efe2; border-radius: 9px; padding: 6px; }
+  .grid i { border-right: 1px solid #444; border-bottom: 1px solid #444; background: #d3e6f6; font-style: normal; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .grid.tok i { background: #d5d8de; }
+  .shape { font-family: "Helvetica Neue", sans-serif; font-size: 12px; font-style: italic; color: #3d6f99; }
+  .fat { width: 18px; height: 10px; background: #9aabba; clip-path: polygon(0 18%, 68% 18%, 68% 0, 100% 50%, 68% 100%, 68% 82%, 0 82%); }
+  .block { border: 1px solid #cbb89a; background: #fbf6f0; border-radius: 9px; padding: 6px; }
   .block .tag { display: flex; justify-content: space-between; margin-bottom: 4px; }
-  .block .tag b { font-size: 15px; }
-  .block .tag span { font-size: 12px; color: #5c4a32; }
-  .attn { border: 1.7px dashed #e85d5d; border-radius: 7px; background: #f0c0d0; padding: 5px 6px; }
+  .block .tag b { font-size: 15px; font-weight: 600; }
+  .block .tag span { font-size: 12px; color: #6d5c48; }
+  .attn { border: 1.6px dashed #e85d5d; border-radius: 7px; background: #fbe4e6; padding: 5px 6px; }
+  .attn small { color: #6a4a52; }
   .ops { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-top: 4px; }
   .qkv span, .op {
-    border: 1.1px solid #4a5560; border-radius: 4px; background: #e8eaed;
+    border: 1px solid #5c6570; border-radius: 4px; background: #eef0f2;
     min-width: 24px; height: 20px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 650; font-family: "Helvetica Neue", sans-serif;
+    font-size: 11px; font-weight: 600; font-family: "Helvetica Neue", sans-serif;
   }
   .op { background: #fff; }
-  .score { display: grid; grid-template-columns: repeat(4, 12px); grid-auto-rows: 12px; border-top: 1px solid #333; border-left: 1px solid #333; }
-  .score i { border-right: 1px solid #333; border-bottom: 1px solid #333; background: #f6d5dc; display: block; }
-  .score i.hi { background: #e7a8b6; }
+  .score { display: grid; grid-template-columns: repeat(4, 12px); grid-auto-rows: 12px; border-top: 1px solid #444; border-left: 1px solid #444; }
+  .score i { border-right: 1px solid #444; border-bottom: 1px solid #444; background: #fbe8ec; display: block; }
+  .score i.hi { background: #efb8c4; }
   .ffn { margin-top: 4px; display: grid; grid-template-columns: 1fr 22px 1fr 1.1fr; gap: 5px; align-items: center; }
-  .ffn .cell { border: 1.2px solid #4a5560; border-radius: 6px; text-align: center; padding: 4px; font-size: 12px; font-weight: 650; background: #f0c0d0; }
-  .ffn .cell.white { background: #fff; }
-  .ffn .cell.kv { background: #f8e6ee; }
-  .ffn small { display: block; font-weight: 400; font-size: 11px; }
-  .plus { width: 22px; height: 22px; border: 1.2px solid #4a5560; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .ffn .cell { border: 1px solid #5c6570; border-radius: 6px; text-align: center; padding: 4px; font-size: 12px; font-weight: 600; background: #f8e4ea; }
+  .ffn .cell.white { background: #fff; font-weight: 500; }
+  .ffn .cell.kv { background: #fdf4f7; font-weight: 500; }
+  .ffn small { display: block; font-weight: 400; font-size: 11px; color: #5c6b78; }
+  .plus { width: 22px; height: 22px; border: 1px solid #5c6570; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; }
   .pair { display: grid; grid-template-columns: 1.35fr 0.75fr; gap: 6px; }
   .bars { display: flex; align-items: flex-end; gap: 4px; height: 34px; margin-top: 4px; }
-  .bars i { flex: 1; display: block; border: 1.1px solid #4a5560; border-radius: 3px 3px 0 0; background: #fff; }
-  .bars i.pick { background: #c6e6c3; }
+  .bars i { flex: 1; display: block; border: 1px solid #5c6570; border-radius: 3px 3px 0 0; background: #fff; }
+  .bars i.pick { background: #d4edd1; }
   .logits { display: flex; gap: 4px; margin-top: 4px; }
-  .logits span { flex: 1; border: 1.1px solid #4a5560; border-radius: 4px; background: #fff; text-align: center; font-size: 11px; padding: 2px 0; }
+  .logits span { flex: 1; border: 1px solid #5c6570; border-radius: 4px; background: #fff; text-align: center; font-size: 11px; padding: 2px 0; }
   .logits b { display: block; color: #1d4f78; font-family: "Helvetica Neue", sans-serif; }
-  .loop { margin-top: 4px; border: 1.1px dashed #8a6a3a; border-radius: 5px; padding: 2px 6px; font-size: 11px; text-align: center; background: #fff; }
+  .loop { margin-top: 4px; border: 1px dashed #c4b08a; border-radius: 5px; padding: 2px 6px; font-size: 11px; text-align: center; background: #fff; color: #5c6b78; }
   .acct { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 4px; }
-  .acct div { border: 1.1px solid #4a5560; border-radius: 5px; padding: 4px; text-align: center; }
-  .acct .in { background: #b7d4f0; }
-  .acct .cache { background: #c6e6c3; }
-  .acct .out { background: #f0c0d0; }
-  .acct b { display: block; font-size: 12px; }
-  .acct span { font-size: 11px; }
+  .acct div { border: 1px solid #5c6570; border-radius: 5px; padding: 4px; text-align: center; }
+  .acct .in { background: #d7e8f6; }
+  .acct .cache { background: #d7efd4; }
+  .acct .out { background: #f6d5df; }
+  .acct b { display: block; font-size: 12px; font-weight: 600; }
+  .acct span { font-size: 11px; color: #5c6b78; }
   .right { display: flex; flex-direction: column; gap: 8px; }
   .zoom { flex: 1; padding: 8px 10px 9px; display: flex; flex-direction: column; }
   .note { margin-top: 5px; font-size: 12px; color: #5c6b78; line-height: 1.35; }
-  .req { margin-top: 5px; border: 1.1px dashed #8aa0b3; border-radius: 6px; padding: 5px; background: #f7fafc; }
-  .req b { font-size: 12px; }
+  .req { margin-top: 5px; border: 1px dashed #b7c0c8; border-radius: 6px; padding: 5px; background: #fbfcfd; }
+  .req b { font-size: 12px; font-weight: 600; }
   .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; flex: 1; }
-  .card { border: 1.2px solid #4a5560; border-radius: 7px; padding: 6px; }
-  .card b { display: block; font-size: 13px; }
-  .card p, .card li { font-size: 12px; color: #243040; line-height: 1.35; }
+  .card { border: 1px solid #8d949c; border-radius: 7px; padding: 6px; background: #fff; }
+  .card b { display: block; font-size: 13px; font-weight: 600; }
+  .card p, .card li { font-size: 12px; color: #5c6b78; line-height: 1.35; }
   .card ul { margin: 4px 0 0 14px; }
   .mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 6px; }
-  .mini i { height: 14px; border: 1px solid #4a5560; display: block; }
+  .mini i { height: 14px; border: 1px solid #5c6570; display: block; }
   .stream { display: flex; gap: 4px; margin-top: 6px; }
-  .stream i { flex: 1; border: 1.1px solid #4a5560; border-radius: 4px; background: #c6e6c3; font-style: normal; text-align: center; padding: 5px 0; font-size: 13px; font-weight: 650; }
+  .stream i { flex: 1; border: 1px solid #5c6570; border-radius: 4px; background: #d7efd4; font-style: normal; text-align: center; padding: 5px 0; font-size: 13px; font-weight: 600; }
   .znum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
-  .znum div { border: 1.2px solid #4a5560; border-radius: 6px; padding: 6px; }
-  .znum b { display: block; font-size: 13px; }
+  .znum div { border: 1px solid #8d949c; border-radius: 6px; padding: 6px; background: #fff; }
+  .znum b { display: block; font-size: 13px; font-weight: 600; }
   .znum .n { display: block; margin-top: 1px; font-size: 22px; font-weight: 700; font-family: "Helvetica Neue", sans-serif; line-height: 1; }
-  .znum .in { background: #e7f1fa; } .znum .in .n { color: #1d4f78; }
-  .znum .cache { background: #e7f3e6; } .znum .cache .n { color: #2c6b45; }
-  .znum .out { background: #f8e6ee; } .znum .out .n { color: #8a3d5c; }
-  .lines { margin-top: 4px; font-size: 11px; line-height: 1.4; }
-  .lines div { display: flex; justify-content: space-between; border-top: 1px dashed #d5dbe1; }
+  .znum .in { background: #f4f8fc; } .znum .in .n { color: #1d4f78; }
+  .znum .cache { background: #f4faf3; } .znum .cache .n { color: #2c6b45; }
+  .znum .out { background: #fdf6f8; } .znum .out .n { color: #8a3d5c; }
+  .lines { margin-top: 4px; font-size: 11px; line-height: 1.4; color: #5c6b78; }
+  .lines div { display: flex; justify-content: space-between; border-top: 1px dashed #e1e6ea; }
 </style>
 </head>
 <body>
@@ -127,8 +128,8 @@
         <div class="legend">
           <span class="h">Harness · 收消息、拼 Context、发请求、跑工具、写回、渲染、记账</span>
           <span class="m">模型 · Tokenizer 到采样出 Token</span>
-          <span class="tan">Tools / Tool Call</span>
-          <span class="green">Response / Cache</span>
+          <span style="background:#f6d7b4">Tools / Tool Call</span>
+          <span style="background:#d4edd1">Response / Cache</span>
         </div>
         <div class="stack">
           <div class="box blue">
@@ -226,7 +227,7 @@
             <div class="seq"><i class="gray">先</i><i class="gray">看</i><i class="gray">懂</i><i class="gray">一轮</i><i class="green">完</i></div>
           </div>
           <div class="arrow"><svg width="14" height="13" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
-          <div class="box green">
+          <div class="box gray">
             <div class="top"><b>Stream + History + Usage</b><span class="who">Harness</span></div>
             <small>边收边渲染，把回答写回 History，并记下三笔账。</small>
             <div class="acct">
@@ -244,24 +245,24 @@
           <div class="req"><b>第 2 次请求 · 工具结果之后</b><div class="chips"><i class="gray">System</i><i class="gray">History</i><i class="blue">Prompt</i><i class="tan">Tool result</i></div></div>
           <div class="req"><b>第 3 次请求 · 下一轮用户再问</b><div class="chips"><i class="gray">System</i><i class="gray">History + 上一答</i><i class="blue">新 Prompt</i><i class="tan">Tools</i></div></div>
           <div class="twocol">
-            <div class="card" style="background:#e7f1fa"><b>Harness 记得</b><p>History、工具结果、上一句回答都存在外壳里。</p><ul style="margin:6px 0 0 14px;font-size:12px;line-height:1.4"><li>保存会话</li><li>决定带上哪些历史</li><li>每次请求重新发送</li></ul></div>
-            <div class="card" style="background:#f8e6ee"><b>模型不记得</b><p>一次请求结束，模型不保留对话。</p><ul style="margin:6px 0 0 14px;font-size:12px;line-height:1.4"><li>不存 History</li><li>只看见本次 Context</li><li>没重发就等于没发生</li></ul></div>
+            <div class="card" style="background:#f4f8fc"><b>Harness 记得</b><p>History、工具结果、上一句回答都存在外壳里。</p><ul style="margin:6px 0 0 14px;font-size:12px;line-height:1.4"><li>保存会话</li><li>决定带上哪些历史</li><li>每次请求重新发送</li></ul></div>
+            <div class="card" style="background:#fdf6f8"><b>模型不记得</b><p>一次请求结束，模型不保留对话。</p><ul style="margin:6px 0 0 14px;font-size:12px;line-height:1.4"><li>不存 History</li><li>只看见本次 Context</li><li>没重发就等于没发生</li></ul></div>
           </div>
           <p class="note">「它还记得上一句」不是模型自己存着，是 Harness 每次把 History 重发。</p>
         </section>
         <section class="zoom">
           <h2>两种 Cache</h2>
           <div class="twocol">
-            <div class="card" style="background:#f8e6ee">
+            <div class="card" style="background:#fdf6f8">
               <b>KV Cache · 模型</b>
               <p>计算时留下的 Key / Value。</p>
-              <div class="mini"><i style="background:#f0c0d0"></i><i style="background:#f0c0d0"></i><i style="background:#f0c0d0"></i><i style="background:#fff"></i><i style="background:#f0c0d0"></i><i style="background:#f0c0d0"></i><i style="background:#fff"></i><i style="background:#fff"></i></div>
+              <div class="mini"><i style="background:#f6d5df"></i><i style="background:#f6d5df"></i><i style="background:#f6d5df"></i><i style="background:#fff"></i><i style="background:#f6d5df"></i><i style="background:#f6d5df"></i><i style="background:#fff"></i><i style="background:#fff"></i></div>
               <ul><li>用在同一轮逐 Token 生成</li><li>下一个 Token 复用前缀</li><li>请求结束后通常丢掉</li><li>不是 History，也不是聊天记录</li></ul>
             </div>
-            <div class="card" style="background:#e7f3e6">
+            <div class="card" style="background:#f4faf3">
               <b>Harness Cache · 外壳</b>
               <p>提示词前缀的复用记账。</p>
-              <div class="mini"><i style="background:#c6e6c3"></i><i style="background:#c6e6c3"></i><i style="background:#c6e6c3"></i><i style="background:#c6e6c3"></i><i style="background:#c6e6c3"></i><i style="background:#e7f3eb"></i><i style="background:#e7f3eb"></i><i style="background:#e7f3eb"></i></div>
+              <div class="mini"><i style="background:#d4edd1"></i><i style="background:#d4edd1"></i><i style="background:#d4edd1"></i><i style="background:#d4edd1"></i><i style="background:#d4edd1"></i><i style="background:#f4faf3"></i><i style="background:#f4faf3"></i><i style="background:#f4faf3"></i></div>
               <ul><li>记在 Usage 的 Cache</li><li>常见于重复的 System / History</li><li>由 Harness 或服务商记账</li><li>不是 KV 格子本身</li></ul>
             </div>
           </div>

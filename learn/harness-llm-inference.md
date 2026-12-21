@@ -8,7 +8,7 @@
 
 ## 怎么看
 
-1. 先看颜色和标签。蓝是 Harness、Prompt、Tokenizer、Embedding。粉是 Attention、FFN、Next Token。tan 是 Tools 和 Tool Call。绿是 Response 和 Cache。
+1. 先看颜色和标签。大块只铺很浅的底色，角色色落在小格上：蓝是 Harness、Prompt、Tokenizer、Embedding。粉是 Attention、FFN、Next Token。tan 是 Tools 和 Tool Call。绿是 Response 和 Cache。
 2. 再从下往上走完左边。每停一块，先看右上角是 Harness 还是模型。
 3. 最后看右边：无状态、两种 Cache、Stream + Usage。
 
