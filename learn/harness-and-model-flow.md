@@ -2,6 +2,8 @@
 
 先记住边界，再按时间走一轮。模型内部怎么切 Token、怎么做 Attention，见 [LLM 推理：一轮怎么跑完](ai-beginner-execution-panorama.md)。这篇只回答：每一步是谁在做。
 
+要把 Harness 步骤和模型内部推理放在同一张详图里看，打开 [Harness 与模型：一轮从输入到输出](harness-llm-inference.md)。
+
 ![一轮请求：Harness 与模型怎么分工](harness-and-model-flow.png)
 
 ## 一句话边界
@@ -167,4 +169,4 @@ Context window 限制的是**这一次**能装多长。Harness 拼 Context 时�
 6. Context window 和 Usage 为什么不能当成同一本账？
 7. 字在屏幕上一个个出现，是模型在画界面，还是 Harness 在渲染？
 
-七题都能讲清，这一轮的分工就算过了。模型内部每一步怎么算，回到 [LLM 推理：一轮怎么跑完](ai-beginner-execution-panorama.md)。
+七题都能讲清，这一轮的分工就算过了。模型内部每一步怎么算，回到 [LLM 推理：一轮怎么跑完](ai-beginner-execution-panorama.md)。合并详图见 [Harness 与模型：一轮从输入到输出](harness-llm-inference.md)。

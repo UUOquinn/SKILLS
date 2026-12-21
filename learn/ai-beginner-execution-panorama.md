@@ -2,7 +2,7 @@
 
 对着这张图学。先能顺着讲完一轮，再打开右边的放大区。图上标了「示意」的数字只用来看结构，不是某一次真实账单。
 
-这张图讲模型内部怎么算。若要分清哪一步是 Harness、哪一步是模型，接着看 [Harness 与模型怎么分工](harness-and-model-flow.md)。
+这张图讲模型内部怎么算。若要分清哪一步是 Harness、哪一步是模型，接着看 [Harness 与模型怎么分工](harness-and-model-flow.md)。两边画在同一张图里的版本见 [Harness 与模型：一轮从输入到输出](harness-llm-inference.md)。
 
 ![LLM 推理：一轮怎么跑完](ai-beginner-panorama.png)
 
