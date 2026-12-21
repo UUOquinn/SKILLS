@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>一轮请求：Harness 与模型怎么分工</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body {
+    color: #222;
+    font-family: "Yuanti SC", "Hiragino Sans GB", "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { width: 1680px; padding: 18px 20px 16px; background: #fff; }
+  h1 { font-size: 32px; font-weight: 600; }
+  .sub { margin-top: 4px; font-size: 15px; color: #5c6b78; }
+  .board {
+    display: grid;
+    grid-template-columns: 1.15fr 0.95fr;
+    gap: 12px;
+    margin-top: 12px;
+    align-items: stretch;
+  }
+  .overview, .zoom { border: 1.6px dashed #9aa0a8; border-radius: 14px; background: #fff; }
+  .overview { padding: 10px 12px 12px; }
+  h2 { font-size: 18px; font-weight: 600; color: #3d4c59; }
+  .zoom h2 { color: #2f5f8a; }
+  .legend { display: flex; gap: 8px; margin-top: 6px; }
+  .legend span { border: 1.2px solid #4a5560; border-radius: 6px; padding: 3px 8px; font-size: 13px; font-weight: 650; }
+  .legend .h { background: #b7d4f0; }
+  .legend .m { background: #f0c0d0; }
+  .stack {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0;
+  }
+  .box {
+    border: 1.3px solid #4a5560;
+    border-radius: 8px;
+    padding: 6px 10px 7px;
+  }
+  .box b { display: block; font-size: 16px; font-weight: 650; }
+  .box small { display: block; margin-top: 1px; font-size: 12px; color: #243040; line-height: 1.3; }
+  .who { display: inline-block; margin-right: 6px; font-size: 12px; font-weight: 650; color: #1d4f78; }
+  .box.model .who { color: #8a3d5c; }
+  .box b { display: inline; }
+  .blue { background: #b7d4f0; }
+  .green { background: #c6e6c3; }
+  .pink { background: #f0c0d0; }
+  .tan { background: #f2c59b; }
+  .gray { background: #e6e9ed; }
+  .tensor { background: #e7f1fa; }
+  .block { background: #f8efe2; border-color: #c4a574; }
+  .arrow { height: 15px; display: flex; align-items: center; justify-content: center; }
+  .chips, .seq { display: flex; gap: 4px; margin-top: 5px; }
+  .chips i, .seq i {
+    flex: 1;
+    border: 1.1px solid #4a5560;
+    border-radius: 4px;
+    font-style: normal;
+    font-size: 12px;
+    text-align: center;
+    padding: 3px 2px;
+    background: #fff;
+  }
+  .chips i.gray, .seq i.gray { background: #d0d4da; }
+  .chips i.blue, .seq i.blue { background: #b7d4f0; }
+  .chips i.tan, .seq i.tan { background: #f2c59b; }
+  .seq i.green { background: #c6e6c3; }
+  .attn {
+    margin-top: 5px;
+    border: 1.6px dashed #e85d5d;
+    border-radius: 6px;
+    background: #f0c0d0;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  .attn span {
+    display: inline-flex;
+    width: 22px; height: 18px;
+    margin-right: 3px;
+    border: 1.1px solid #4a5560;
+    border-radius: 3px;
+    background: #e8eaed;
+    align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 650;
+    font-family: "Helvetica Neue", sans-serif;
+  }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 28px; margin-top: 4px; }
+  .bars i { flex: 1; display: block; border: 1.1px solid #4a5560; border-radius: 3px 3px 0 0; background: #fff; }
+  .bars i.pick { background: #c6e6c3; }
+  .right { display: flex; flex-direction: column; gap: 10px; }
+  .zoom { flex: 1; padding: 10px 12px; display: flex; flex-direction: column; }
+  .note { margin-top: 6px; font-size: 13px; color: #5c6b78; line-height: 1.35; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; flex: 1; }
+  .card { border: 1.2px solid #4a5560; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; }
+  .card b { display: block; font-size: 15px; }
+  .card p { margin-top: 4px; font-size: 12px; color: #3d4c59; line-height: 1.35; }
+  .mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 8px; }
+  .mini i { height: 18px; border: 1px solid #4a5560; display: block; }
+  .card ul { margin: 8px 0 0 16px; font-size: 12px; color: #243040; line-height: 1.45; }
+  .req { margin-top: 6px; border: 1.1px dashed #8aa0b3; border-radius: 6px; padding: 6px; background: #f7fafc; }
+  .req b { font-size: 13px; }
+  .stream { display: flex; gap: 4px; margin-top: 8px; }
+  .stream i {
+    flex: 1; border: 1.1px solid #4a5560; border-radius: 4px; background: #c6e6c3;
+    font-style: normal; text-align: center; padding: 7px 0; font-size: 14px; font-weight: 650;
+  }
+  .acct { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .acct div { border: 1.2px solid #4a5560; border-radius: 6px; padding: 8px 6px; text-align: center; }
+  .acct .in { background: #b7d4f0; }
+  .acct .cache { background: #c6e6c3; }
+  .acct .out { background: #f0c0d0; }
+  .acct b { display: block; font-size: 14px; }
+  .acct span { display: block; margin-top: 2px; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <h1>一轮请求：Harness 与模型怎么分工</h1>
+    <p class="sub">左边从下往上看。每一步标了是 Harness 还是模型在做。右边放大无状态、两种缓存、流式与记账。</p>
+    <div class="board">
+      <section class="overview">
+        <h2>总览</h2>
+        <div class="legend"><span class="h">Harness · 收集、组装、调用、执行、渲染、记账</span><span class="m">模型 · Tokenizer 到采样出 Token</span></div>
+        <div class="stack">
+          <div class="box blue"><span class="who">Harness</span><b>Receive</b><small>收下用户这一句 Prompt</small></div>
+          <div class="arrow"><svg width="16" height="15" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
+          <div class="box gray"><span class="who">Harness</span><b>Assemble Context</b><small>拼 System / History / Prompt / Tools。长度受 Context window 预算限制</small><div class="chips"><i class="gray">System</i><i class="gray">History</i><i class="blue">Prompt</i><i class="tan">Tools</i></div></div>
+          <div class="arrow"><svg width="16" height="15" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
+          <div class="box blue"><span class="who">Harness</span><b>HTTP Request</b><small>把这一次 Context 发给模型接口。失败由 Harness 重试</small></div>
+          <div class="arrow"><svg width="16" height="15" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
+          <div class="box tensor model"><span class="who">模型</span><b>Tokenizer → Embedding</b><small>文字切成 Token，再变成 T × d 的数字</small><div class="seq"><i class="gray">先</i><i class="gray">看</i><i class="gray">懂</i><i class="gray">一轮</i></div></div>
+          <div class="arrow"><svg width="16" height="15" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
+          <div class="box block model"><span class="who">模型</span><b>Transformer Block × L</b><small>Attention 用 Q、K、V 对照已看见的内容，再经过 FFN / MLP</small><div class="attn"><span>Q</span><span>K</span><span>V</span> Softmax · ·V</div></div>
+          <div class="arrow"><svg width="16" height="15" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
+          <div class="box pink model"><span class="who">模型</span><b>Logits → Next Token</b><small>先出分数，再采样。若需要工具，这里吐出 Tool Call，而不是最终回答</small><div class="bars"><i style="height:10px"></i><i style="height:16px"></i><i class="pick" style="height:26px"></i><i style="height:8px"></i><i style="height:13px"></i></div></div>
+          <div class="arrow"><svg width="16" height="15" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
+          <div class="box tan"><span class="who">Harness</span><b>Run Tool</b><small>Harness 真正执行 search / read。模型自己不跑工具</small></div>
+          <div class="arrow"><svg width="16" height="15" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
+          <div class="box gray"><span class="who">Harness</span><b>Write Back + HTTP Request</b><small>工具结果写回 Context，再请求一次。History 也要重发</small><div class="seq"><i class="gray">History</i><i class="blue">Prompt</i><i class="tan">Tool result</i></div></div>
+          <div class="arrow"><svg width="16" height="15" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
+          <div class="box green model"><span class="who">模型</span><b>Response Tokens</b><small>根据新的 Context 生成最终回答的 Token</small><div class="seq"><i class="gray">先</i><i class="gray">看</i><i class="gray">懂</i><i class="gray">一轮</i><i class="green">完</i></div></div>
+          <div class="arrow"><svg width="16" height="15" viewBox="0 0 18 18"><path d="M9 15 V4" stroke="#222" stroke-width="1.6" fill="none"/><path d="M4 7 L9 2 L14 7" fill="#222"/></svg></div>
+          <div class="box green"><span class="who">Harness</span><b>Stream + History + Usage</b><small>边收边渲染，把回答写回 History，并记下 Input / Cache / Output</small></div>
+        </div>
+      </section>
+      <div class="right">
+        <section class="zoom">
+          <h2>Stateless · 模型无状态</h2>
+          <div class="req"><b>第 1 次请求</b><div class="chips"><i class="gray">System</i><i class="gray">History</i><i class="blue">Prompt</i><i class="tan">Tools</i></div></div>
+          <div class="req"><b>第 2 次请求</b><div class="chips"><i class="gray">System</i><i class="gray">History+</i><i class="tan">Tool result</i><i class="blue">继续</i></div></div>
+          <div class="pair" style="margin-top:8px">
+            <div class="card" style="background:#e7f1fa"><b>Harness 记得</b><p>会话历史、工具结果、上一句回答，都存在外壳里。</p></div>
+            <div class="card" style="background:#f8e6ee"><b>模型不记得</b><p>请求结束后不保留对话。下次仍由 Harness 重发 History。</p></div>
+          </div>
+          <p class="note">所以「它怎么还记得我上一句」不是模型自己存着，是 Harness 每次把 History 重新放进 Context。</p>
+        </section>
+        <section class="zoom">
+          <h2>两种 Cache</h2>
+          <div class="pair">
+            <div class="card" style="background:#f8e6ee">
+              <b>KV Cache</b>
+              <p>模型计算时留下的 Key / Value。</p>
+              <div class="mini"><i style="background:#f0c0d0"></i><i style="background:#f0c0d0"></i><i style="background:#f0c0d0"></i><i style="background:#fff"></i><i style="background:#f0c0d0"></i><i style="background:#f0c0d0"></i><i style="background:#fff"></i><i style="background:#fff"></i></div>
+              <ul><li>用在同一轮生成里</li><li>下一个 Token 复用前缀</li><li>不是聊天记录</li></ul>
+            </div>
+            <div class="card" style="background:#e7f3e6">
+              <b>Harness Cache</b>
+              <p>外壳或服务商对提示词前缀的复用。</p>
+              <div class="mini"><i style="background:#c6e6c3"></i><i style="background:#c6e6c3"></i><i style="background:#c6e6c3"></i><i style="background:#c6e6c3"></i><i style="background:#c6e6c3"></i><i style="background:#e7f3eb"></i><i style="background:#e7f3eb"></i><i style="background:#e7f3eb"></i></div>
+              <ul><li>记在 Usage 的 Cache</li><li>常见于重复的 System / History</li><li>不是 KV 格子本身</li></ul>
+            </div>
+          </div>
+          <p class="note">两者都和「复用以前的计算」有关，但不是同一个东西。</p>
+        </section>
+        <section class="zoom">
+          <h2>Stream + Usage</h2>
+          <div class="stream"><i>先</i><i>看</i><i>懂</i><i>一轮</i><i>完</i></div>
+          <p class="note">模型逐个吐出 Token。Harness 收到一段就渲染一段，所以你看见字在往外冒。显示这件事不是模型在做。</p>
+          <div class="acct">
+            <div class="in"><b>Input</b><span>送入的 Token</span></div>
+            <div class="cache"><b>Cache</b><span>前缀复用</span></div>
+            <div class="out"><b>Output</b><span>新生成的 Token</span></div>
+          </div>
+          <div class="req" style="margin-top:8px">
+            <b>Context window · 这一次的长度预算</b>
+            <div class="seq"><i class="blue">Input 已占用</i><i class="green">Output 继续占用</i><i>窗口里还空着</i></div>
+          </div>
+          <p class="note">Context window 是 Harness 组装这一次 Context 时的长度预算。Usage 是会话加总。窗口管这一次装不装得下，用量管会话记了多少。</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
