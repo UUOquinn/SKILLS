@@ -1,6 +1,6 @@
 # Harness 与模型：一轮从输入到输出
 
-对着这张图学。左边是总览，从下往上；块旁标了 Harness 或模型。右边三块放大：Attention、Tokenizer 到 Next Token、无状态与两种 Cache 和 Usage。示意数字只用来看结构。
+对着这张图学。左边是总览，从下往上；每块标了 Harness 或模型。右边三块放大：Attention、Tokenizer 到 Next Token、无状态与两种 Cache 和 Usage。示意数字只用来看结构。
 
 ![Harness 与模型：一轮从输入到输出](harness-llm-inference.png)
 
@@ -8,9 +8,9 @@
 
 ## 怎么看
 
-1. 先看左边总览，从下往上。Token 条、格子和算子就是模块本身，名字写在块里或块旁。
+1. 先看左边总览，从下往上。Token 条、格子和算子就是模块本身，Harness 或模型写在块里或块下。
 2. 再看颜色。蓝是 Prompt，灰是 System / History，tan 是 Tools 和 Tool Call，粉是 Attention、KV Cache 和 Output，绿是 Response 和 Cache。
-3. 每停一块，看它标的是 Harness 还是模型。Block × L 里有 Attention、Q / K / V、FFN 和 Residual。
+3. 每停一块，看它标的是 Harness 还是模型。Block × L 里有 Attention、Q / K / V、FFN、Residual，以及 Tool Call 和 Run Tool。
 4. 最后看右边三块虚线放大：Attention 计算、Tokenizer 到 Next Token、无状态与两种 Cache 和 Usage。
 
 ## 边界
