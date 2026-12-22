@@ -98,4 +98,4 @@
 3. 为什么算「伞」的概率和算 Attention 都会用到 Softmax？两次分别在比较什么？
 4. 如果前缀缓存没命中，但两次请求内容没变，模型能看到的历史会变吗？输入总数会变吗？
 
-延伸阅读：[Harness 与模型怎么分工](harness-and-model-flow.md) · [LLM 推理：一轮怎么跑完](ai-beginner-execution-panorama.md)
+延伸阅读：[HTTP、JSON 与 MCP 细讲](harness-http-and-mcp.md) · [Harness 与模型怎么分工](harness-and-model-flow.md) · [LLM 推理：一轮怎么跑完](ai-beginner-execution-panorama.md)
