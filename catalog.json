@@ -140,11 +140,13 @@
       "name": "paper-architecture-diagram",
       "path": "skills/paper-architecture-diagram",
       "entry": "SKILL.md",
-      "description": "按参考图风格画 ML/推荐架构图（总览+放大、粉彩配色、张量格子）",
+      "description": "绘制 ML、推荐与 LLM 论文架构图：总览与放大、张量变换、多面板推理流程",
       "keywords": [
         "paper-architecture-diagram",
         "架构图",
         "模型图",
+        "多面板架构图",
+        "推理流程图",
         "paper figure",
         "做图"
       ]
