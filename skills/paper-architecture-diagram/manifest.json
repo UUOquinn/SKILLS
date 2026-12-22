@@ -1,8 +1,8 @@
 {
   "name": "paper-architecture-diagram",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "displayName": "论文风架构图",
-  "description": "Paper-style ML architecture figures: pastel roles, tensor grids, QKV, zoom panels (CCFormer/OSQ-VAE)",
+  "description": "Paper-style ML architecture diagrams with tensor grids, QKV, module zooms and multi-panel inference flows",
   "entry": "SKILL.md",
   "keywords": [
     "paper-architecture-diagram",
@@ -10,6 +10,8 @@
     "architecture diagram",
     "paper figure",
     "模型图",
+    "多面板架构图",
+    "推理流程图",
     "CCFormer",
     "OSQ-VAE",
     "tensor grid",
